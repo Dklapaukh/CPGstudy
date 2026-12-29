@@ -6,8 +6,8 @@
  *
  * Course-changing questions (Decision Z15). Only kinds that can be read straight from the layout
  * of the content are made, so no AI is ever needed:
- *   situation  "Which situation is this action for?" (the situation headings of the guideline),
- *              never when another situation is right too (situationAnswers.js)
+ *   situation  "Which situations is this action for? Tick all that apply" (the situation headings
+ *              of the guideline; situationAnswers.js knows every right one)
  *   red flag   "Which of these is a red flag in <guideline>?" (bullets under a Red flags heading)
  *   move to    "If <condition> … which guideline?" (an "If" action naming another guideline)
  * Conditions inside a sentence ("Administer adrenaline IM if the patient is not improving") are
@@ -15,9 +15,11 @@
  *
  * A step is one of:
  *   { kind: 'order', title, real, cards: [{ text, blocks, isDistractor, source }] }
- *   { kind: 'choice', type: 'number' | 'situation' | 'red-flag' | 'move-to', prompt, answer,
+ *   { kind: 'choice', type: 'number' | 'red-flag' | 'move-to', prompt, answer,
  *     choices, page (where its line is, see guidelineLine.js), and: context, before, after (number: the text either side of the blank) or
- *     line (situation and move-to: the action or condition asked about) }
+ *     line (move-to: the condition asked about) }
+ *   { kind: 'tick', type: 'situation', prompt, line (the action), choices, rightIndexes (into
+ *     choices), page }
  * Depends on constants.js, quizDoses.js, quizCards.js, updates.js, questionEdits.js,
  * guidelineQuizRounds.js, guidelineOwnLines.js, situationAnswers.js and guidelineQuizNumbers.js.
  */
@@ -32,7 +34,7 @@ import {
   shuffled,
 } from './guidelineQuizRounds.js';
 import { ownLines, isOwnLine } from './guidelineOwnLines.js';
-import { sharedActions } from './situationAnswers.js';
+import { situationAnswers } from './situationAnswers.js';
 import { numberPlaces, numberQuestion, valuePools } from './guidelineQuizNumbers.js';
 import { CHILD_ONLY_GUIDELINE_TITLES, tableNames } from './quizCards.js';
 import { fingerprintText } from './updates.js';
@@ -48,6 +50,7 @@ const SITUATION_QUESTIONS_PER_PLAY = 2;
 const RED_FLAG_QUESTIONS_PER_PLAY = 2;
 const MOVE_TO_QUESTIONS_PER_PLAY = 2;
 const CHOICE_COUNT = 4;
+const MIN_SITUATIONS = 2;
 const RED_FLAG_HEADING_PATTERN = /^red flags\b/i;
 // Two red flags count as the same flag when this share of the words of the shorter one is in
 // the other, so a near copy from another guideline is never offered as a wrong answer.
@@ -196,33 +199,36 @@ function numberQuestions(quizzed, context) {
 }
 
 /**
- * "Which situation is this action for?": the actions found in only one titled situation, all of
- * them. Those right for another situation too are marked `hasOtherAnswers`, and are left out
- * (GQ-B) once every question has its id, so that no other question's id changes.
+ * "Which situations is this action for?": one question per different action of the titled
+ * situations, with every situation it is right for (`answers`). `pool` is all the situations: the
+ * ones that are not right are the wrong answers. Those not asked about are marked `isLeftOut` and
+ * taken out once every question has its id, so that no other question's id changes. Actions worded
+ * the same in several situations come last, for the same reason: they had no question before GQ-E.
  */
 function situationQuestions(quizzed, context) {
   const titled = quizzed.rounds.filter((round) => round.title);
-  if (titled.length < 2) return [];
-  const counts = {};
-  titled.forEach((round) =>
-    round.actions.forEach((action) => {
-      const key = normalisedText(action.text);
-      counts[key] = (counts[key] || 0) + 1;
-    }),
-  );
-  const shared = sharedActions(quizzed, titled, context.medicineNames);
-  return titled.flatMap((round) =>
-    round.actions
-      .filter((action) => counts[normalisedText(action.text)] === 1)
-      .map((action) => ({
-        id: questionId(quizzed, 'situation', action.text),
-        kind: 'situation',
-        line: action.text,
-        answer: round.title,
-        pool: titled.map((other) => other.title).filter((title) => title !== round.title),
-        ...(shared.has(action) ? { hasOtherAnswers: true } : {}),
-      })),
-  );
+  if (titled.length < MIN_SITUATIONS) return [];
+  const found = situationAnswers(quizzed, titled, context.medicineNames);
+  const byText = new Map();
+  for (const [action, { titles, leftOut }] of found) {
+    const key = normalisedText(action.text);
+    const isRepeated = byText.has(key);
+    const question = byText.get(key) || {
+      id: questionId(quizzed, 'situation', action.text),
+      kind: 'situation',
+      line: action.text,
+      listedUnder: titled.find(({ actions }) => actions.includes(action)).title,
+      answers: titles,
+      pool: titled.map(({ title }) => title),
+      ...(leftOut ? { isLeftOut: true } : {}),
+    };
+    byText.set(key, { ...question, isRepeated });
+  }
+  const questions = [...byText.values()];
+  return [
+    ...questions.filter(({ isRepeated }) => !isRepeated),
+    ...questions.filter(({ isRepeated }) => isRepeated),
+  ].map(({ isRepeated, ...question }) => question); // eslint-disable-line no-unused-vars
 }
 
 /** The red flags of a guideline: the top-level bullets under its Red flags heading(s). */
@@ -313,7 +319,7 @@ export function guidelineQuestions(quizzed, context) {
     ...redFlagQuestions(quizzed, context),
     ...moveToQuestions(quizzed, context),
   ]);
-  return questions.filter((question) => !question.hasOtherAnswers);
+  return questions.filter((question) => !question.isLeftOut);
 }
 
 /* ---------- Steps of a play ---------- */
@@ -371,12 +377,13 @@ function choicesOf(question, random) {
 
 /**
  * Where a question's line is in its guideline (guidelineLine.js): what comes before it, and the
- * line itself. A situation's line is under its heading, a red flag's under Red flags.
+ * line itself. A situation question's line is under the first situation that lists it, a red
+ * flag's under Red flags.
  */
 function pageOf(kind, question, quizzed) {
   const anchors = {
     number: [question.situation, question.context],
-    situation: [question.answer],
+    situation: [question.listedUnder],
     'red-flag': ['Red flags'],
     'move-to': [],
   }[kind];
@@ -420,22 +427,38 @@ function numberSteps(questions, quizzed, pools, random) {
 
 // The question shown for each of the other kinds, and the text above the choices.
 const PROMPTS = {
-  situation: () => 'Which situation is this action for?',
+  situation: () => 'Which situations is this action for? Tick all that apply',
   'red-flag': (quizzed) => `Which of these is a red flag in ${quizzed.title}?`,
   'move-to': () => 'Which guideline do you move to?',
 };
-const LINES = { situation: (line) => line, 'move-to': (line) => `${line} …` };
+const LINES = { 'move-to': (line) => `${line} …` };
 const PER_PLAY = {
   situation: SITUATION_QUESTIONS_PER_PLAY,
   'red-flag': RED_FLAG_QUESTIONS_PER_PLAY,
   'move-to': MOVE_TO_QUESTIONS_PER_PLAY,
 };
-// A red flag or move-to question needs a full set of choices; a situation question is asked
-// with however many other situations the guideline has.
-const NEEDS_FULL_CHOICES = ['red-flag', 'move-to'];
+/**
+ * A situation question as a tick step: every situation of the guideline, shuffled, or null when
+ * an editor's change leaves nothing right or fewer than two to choose from.
+ */
+function tickStep(question, quizzed, random) {
+  const others = hasChosenWrong(question) ? question.wrong : question.pool;
+  const choices = shuffled([...new Set([...question.answers, ...others])], random);
+  if (question.answers.length === 0 || choices.length < MIN_SITUATIONS) return null;
+  return {
+    kind: 'tick',
+    type: 'situation',
+    prompt: PROMPTS.situation(),
+    line: question.line,
+    choices,
+    rightIndexes: choices.flatMap((choice, i) => (question.answers.includes(choice) ? [i] : [])),
+    page: pageOf('situation', question, quizzed),
+  };
+}
 
-/** A question of the other kinds as a choice step, or null when it has too few choices. */
+/** A question of the other kinds as a step, or null when it has too few choices. */
 function choiceStep(kind, question, quizzed, random) {
+  if (kind === 'situation') return tickStep(question, quizzed, random);
   const step = {
     kind: 'choice',
     type: kind,
@@ -445,11 +468,10 @@ function choiceStep(kind, question, quizzed, random) {
     choices: choicesOf(question, random),
     page: pageOf(kind, question, quizzed),
   };
-  const enough = NEEDS_FULL_CHOICES.includes(kind) ? CHOICE_COUNT : 2;
-  return step.choices.length >= enough ? step : null;
+  return step.choices.length >= CHOICE_COUNT ? step : null;
 }
 
-/** Up to PER_PLAY questions of one kind, as choice steps. */
+/** Up to PER_PLAY questions of one kind, as steps. */
 function choiceSteps(kind, questions, quizzed, random) {
   return shuffled(questions, random)
     .map((question) => choiceStep(kind, question, quizzed, random))

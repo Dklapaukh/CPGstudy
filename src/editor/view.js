@@ -27,6 +27,7 @@ import {
   orderHeadHtml,
   markedRoundHtml,
   choiceQuestionHtml,
+  tickQuestionHtml,
 } from '../views/quizMarkup.js';
 import { boxText } from './questions.js';
 
@@ -37,13 +38,14 @@ const KIND_LABELS = {
   card: 'Medicines card',
   order: 'Ordering round',
   number: 'Number question',
-  situation: 'Which situation',
+  situation: 'Which situations',
   'red-flag': 'Red flag',
   'move-to': 'Move to guideline',
 };
 const FIELD_LABELS = {
   prompt: 'Question',
   answer: 'Right answer',
+  answers: 'Right situations',
   title: 'Situation title',
   steps: 'Steps, in order',
   wrong: 'Wrong answers',
@@ -53,8 +55,11 @@ const FIELD_LABELS = {
 const FIELD_HINTS = {
   answer: 'Start a line with "- " for a bullet; two spaces before it for a bullet under a bullet.',
   steps: 'One step per line.',
+  answers: 'One per line. Every situation the action is for: learners must tick them all.',
   wrong: 'One per line. Leave empty to have them chosen at random each time.',
 };
+const OTHER_SITUATIONS = 'The guideline’s other situations';
+const WRONG_SITUATIONS_HINT = `One per line. Leave empty for: ${OTHER_SITUATIONS.toLowerCase()}.`;
 const NONE = '(none)';
 export const SIGNED_IN_BUTTONS = `<div class="top-bar__buttons">${STUDY_APP_LINK_HTML}
   <button class="switch-button" type="button" data-action="refresh">Refresh</button>
@@ -65,7 +70,14 @@ const TAP_NOTE = 'Tap any text to change it.';
 const BOX_ROWS = { answer: 5, steps: 3 };
 const SMALL_BOX_ROWS = 2;
 // A box changes one item of a list, so its label names one.
-const BOX_LABELS = { ...FIELD_LABELS, steps: 'Step', wrong: 'Wrong answer' };
+const BOX_LABELS = {
+  ...FIELD_LABELS,
+  steps: 'Step',
+  answers: 'Right situation',
+  wrong: 'Wrong answer',
+};
+
+const BOX_EMPTY_HINTS = { answers: 'Empty it if the action is not for this situation.' };
 
 const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(value ?? ''));
 
@@ -171,6 +183,7 @@ export function homeHtml(viewer, reviewItems, rows, list, scenariosHtml) {
 function fieldValueHtml(question, name) {
   const value = question[name];
   if (name === 'wrong' && !(Array.isArray(value) && value.length)) {
+    if (question.kind === 'situation') return `<i>${OTHER_SITUATIONS}</i>`;
     // Ordering rounds' pools are cards ({ text, source }); the others' are plain text.
     const examples = (question.pool || [])
       .slice(0, POOL_EXAMPLES)
@@ -198,6 +211,12 @@ function fieldsHtml(question, names = EDIT_FIELDS[question.kind]) {
     .join('')}</dl>`;
 }
 
+/** The help under a box of the form, or ''. */
+function fieldHint(kind, name) {
+  if (kind === 'situation' && name === 'wrong') return WRONG_SITUATIONS_HINT;
+  return kind === 'card' || name !== 'answer' ? FIELD_HINTS[name] : '';
+}
+
 /** The form for editing a question: one box per field, prefilled with what learners see now. */
 function formHtml(item) {
   const { live, edit } = item;
@@ -205,7 +224,7 @@ function formHtml(item) {
     .map((name) => {
       const value = name === 'wrong' && !edit?.wrong ? '' : asText(live[name]);
       const rows = LIST_FIELDS.includes(name) || name === 'answer' ? 5 : 2;
-      const hint = item.live.kind === 'card' || name !== 'answer' ? FIELD_HINTS[name] : '';
+      const hint = fieldHint(live.kind, name);
       return `<label class="editor-label" for="field-${name}">${FIELD_LABELS[name]}</label>
         ${hint ? noteHtml(escapeHtml(hint)) : ''}
         <textarea class="text-input editor-box" id="field-${name}" data-field="${name}"
@@ -246,10 +265,11 @@ function reviewHtml(item) {
 
 /** The box for changing one text in place, prefilled with what learners see now. */
 function boxFormHtml(item, field, index) {
-  const isFixingRandom = field === 'wrong' && !hasChosenWrong(item.live);
+  const isSituation = item.kind === 'situation';
+  const isFixingRandom = field === 'wrong' && !hasChosenWrong(item.live) && !isSituation;
   const hint = [
     field === 'answer' && item.kind === 'card' ? FIELD_HINTS.answer : '',
-    LIST_FIELDS.includes(field) ? 'Empty it to take this one out.' : '',
+    LIST_FIELDS.includes(field) ? BOX_EMPTY_HINTS[field] || 'Empty it to take this one out.' : '',
     isFixingRandom ? 'Saving keeps the wrong answers shown here instead of random ones.' : '',
   ].filter(Boolean);
   const id = escapeHtml(item.id);
@@ -281,14 +301,14 @@ function editingFor(item, openBox) {
 
 /** Says the wrong answers shown are one random example, unless an editor chose them. */
 function randomNoteHtml(item) {
-  if (item.kind === 'card' || hasChosenWrong(item.live)) return '';
+  if (item.kind === 'card' || item.kind === 'situation' || hasChosenWrong(item.live)) return '';
   const from = item.live.pool ? `from ${item.live.pool.length}` : 'from similar numbers';
   return noteHtml(`Wrong answers are picked at random ${from} each time; these are one example.`);
 }
 
 /**
  * The question as learners see it once answered right: a card turned over, a round marked, or
- * the choices with the right one ticked. Drawn by the quiz screens' own markup.
+ * the choices with the right ones ticked. Drawn by the quiz screens' own markup.
  */
 function previewHtml(item, editing) {
   const { preview } = item;
@@ -298,6 +318,9 @@ function previewHtml(item, editing) {
   else if (preview.kind === 'order') {
     const { step, round } = preview;
     body = `${orderHeadHtml(step, editing)}${markedRoundHtml(step, round, editing)}`;
+  } else if (preview.kind === 'tick') {
+    const { step } = preview;
+    body = tickQuestionHtml(step, step.rightIndexes, true, editing);
   } else {
     const { step } = preview;
     body = choiceQuestionHtml(step, step.choices.indexOf(step.answer), editing);

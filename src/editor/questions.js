@@ -85,7 +85,7 @@ export function perfectRound(step) {
 
 /**
  * One question as learners see it, `live` being the question with any edit in place:
- * { kind: 'card', card }, { kind: 'order', step, round } or { kind: 'choice', step }, or null
+ * { kind: 'card', card }, { kind: 'order', step, round } or { kind: 'choice' or 'tick', step }, or null
  * when the question could not be asked. Random choices are seeded by the question's id.
  */
 export function questionPreview(id, live) {
@@ -95,7 +95,7 @@ export function questionPreview(id, live) {
   if (!step) return null;
   return step.kind === 'order'
     ? { kind: 'order', step, round: perfectRound(step) }
-    : { kind: 'choice', step };
+    : { kind: step.kind, step };
 }
 
 /* ---------- Changing one text in place ---------- */
@@ -107,13 +107,23 @@ export function shownWrong(preview) {
   if (preview.kind === 'order') {
     return step.cards.filter((card) => card.isDistractor).map((card) => card.text);
   }
+  if (preview.kind === 'tick') {
+    return step.choices.filter((_, index) => !step.rightIndexes.includes(index));
+  }
   return step.choices.filter((choice) => choice !== step.answer);
+}
+
+/** The place in a question's right answers of the one a tick preview shows at `index`. */
+function answerPlace({ live, preview }, index) {
+  const { choices, rightIndexes } = preview.step;
+  return live.answers.indexOf(choices[rightIndexes[index]]);
 }
 
 /** The text a box shows for changing: a field, or one item of the steps or wrong answers. */
 export function boxText(item, field, index) {
   if (field === 'steps') return item.live.steps[index] ?? '';
   if (field === 'wrong') return shownWrong(item.preview)[index] ?? '';
+  if (field === 'answers') return item.live.answers[answerPlace(item, index)] ?? '';
   return String(item.live[field] ?? '');
 }
 
@@ -135,7 +145,10 @@ export function boxValues(item, field, index, text) {
   values.wrong = hasChosenWrong(live) ? live.wrong : [];
   const changed = text.trim();
   if (field === 'steps') values.steps = replacedIn(live.steps, index, changed);
-  else if (field === 'wrong') {
+  else if (field === 'answers') {
+    const answers = replacedIn(live.answers, answerPlace(item, index), changed);
+    if (answers.length) values.answers = answers; // a question needs one
+  } else if (field === 'wrong') {
     const shown = shownWrong(item.preview);
     const unseen = values.wrong.filter((wrong) => !shown.includes(wrong));
     values.wrong = [...replacedIn(shown, index, changed), ...unseen];

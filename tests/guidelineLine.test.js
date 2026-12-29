@@ -56,7 +56,7 @@ test('every guideline quiz question with choices has its line on its page', () =
     for (const question of guidelineQuestions(each, context)) {
       const edited = withEdit(question, cardEdits[question.id]);
       const step = edited && questionStep(edited, each, context, seededRandom(question.id));
-      if (!step || step.kind !== 'choice') continue;
+      if (!step || step.kind === 'order') continue;
       asked += 1;
       const found = guidelineOfPage(step.page, guidelines);
       assert.equal(found && found.n, each.number, question.id);

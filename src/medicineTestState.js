@@ -6,7 +6,7 @@
  * uploaded and merged like any other entry. The questions are built by medicineTest.js from
  * the cards the chosen practice level studies.
  * Depends on state.js, bestScores.js, streakState.js, guidelineOfDayState.js, guidelines.js, quizState.js,
- * quizCards.js, medicineTest.js and constants.js.
+ * quizCards.js, medicineTest.js, tickAll.js and constants.js.
  */
 import { state } from './state.js';
 import { savedBestScore, saveBestScore } from './bestScores.js';
@@ -29,6 +29,7 @@ import {
   bestScoreKey,
   testLevelOptions,
 } from './medicineTest.js';
+import { withTickToggled } from './tickAll.js';
 import { MEDICINE_TEST_ENTRY_PREFIX } from './constants.js';
 
 const PERCENT = 100;
@@ -122,9 +123,7 @@ export function toggleTick(optionIndex) {
   const test = state.medicineTest;
   const question = currentTestQuestion();
   if (!question || question.kind !== TEST_KIND.TICK || test.checked) return;
-  test.ticked = test.ticked.includes(optionIndex)
-    ? test.ticked.filter((index) => index !== optionIndex)
-    : [...test.ticked, optionIndex];
+  test.ticked = withTickToggled(test.ticked, optionIndex);
 }
 
 /** Marks the current question: the ticked points, or the choice just picked. */

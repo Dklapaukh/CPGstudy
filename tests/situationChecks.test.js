@@ -1,4 +1,4 @@
-// Tests for the checked situation questions that a guidelines update is compared with (GQ-B):
+// Tests for the checked right answers that a guidelines update is compared with (GQ-E):
 // scripts/situationChecks.js. What today's content still needs is only reported, not failed: a
 // guidelines update must be able to pass its checks once the owner has merged it.
 import { test } from 'node:test';
@@ -8,10 +8,11 @@ import { sharedSituationActions } from '../content/shared-situation-actions.js';
 import { BLOCK } from '../src/constants.js';
 import { playContext } from '../src/guidelineQuizPlay.js';
 import {
-  askedQuestions,
+  CHANGE,
   lostLines,
   situationsToCheck,
-  uncheckedQuestions,
+  todaysAnswers,
+  uncheckedChanges,
 } from '../scripts/situationChecks.js';
 
 /** The play context of a guidelines update that changes the lines of one guideline. */
@@ -29,30 +30,67 @@ function contextAfter(number, changeLine) {
 }
 
 const before = playContext(guidelineData.sections, {});
-const checked = askedQuestions(before);
+const checked = todaysAnswers(before);
+/** What an update that changes the lines of one guideline leaves to check. */
+const toCheckAfter = (number, changeLine) =>
+  uncheckedChanges(todaysAnswers(contextAfter(number, changeLine)), checked);
 const ACTION_PLAN = 'Follow the patient’s asthma action plan if they have one.';
 
 test('nothing to check when nothing changed', () => {
-  assert.deepEqual(uncheckedQuestions(checked, checked), []);
+  assert.deepEqual(uncheckedChanges(checked, checked), []);
+  assert.deepEqual(lostLines(sharedSituationActions, before.quizzed), []);
 });
 
-test('an action reworded or added by an update is an unchecked question', () => {
-  const after = contextAfter('2.1', (text) =>
-    text === ACTION_PLAN ? 'Sit the patient upright.' : text,
+test('an action reworded or added by an update waits', () => {
+  const guideline = '2.1';
+  const situation = 'Mild to moderate asthma';
+  assert.deepEqual(
+    toCheckAfter(guideline, (text) => (text === ACTION_PLAN ? 'Sit the patient upright.' : text)),
+    [
+      { guideline, change: CHANGE.CHANGED_SITUATION, situation },
+      { guideline, change: CHANGE.NEW_ACTION, line: 'Sit the patient upright.' },
+      { guideline, change: CHANGE.GONE_ACTION, line: ACTION_PLAN },
+    ],
   );
-  assert.deepEqual(uncheckedQuestions(askedQuestions(after), checked), [
-    {
-      guideline: '2.1',
-      situation: 'Mild to moderate asthma',
-      line: 'Sit the patient upright.',
-    },
-  ]);
 });
 
-test('a new situation is a new choice, also when none of its actions is asked about', () => {
-  const asked = { 2.1: { Mild: ['Sit up'], Severe: [], Worse: [] } };
-  assert.deepEqual(uncheckedQuestions(asked, { 2.1: { Mild: ['Sit up'], Severe: [] } }), [
-    { guideline: '2.1', situation: 'Worse' },
+test('a change in the lines under an action waits, though no action changed', () => {
+  assert.deepEqual(
+    toCheckAfter('2.2', (text) =>
+      text.replace('100 mg of hydrocortisone', '200 mg of hydrocortisone'),
+    ),
+    [{ guideline: '2.2', change: CHANGE.CHANGED_SITUATION, situation: 'Severe COPD' }],
+  );
+});
+
+test('a reference taken out changes the right answers of what it took in', () => {
+  const changes = toCheckAfter('2.1', (text) =>
+    text === 'All treatment for severe asthma.' ? 'Open the airway.' : text,
+  );
+  const others = changes.filter(({ change }) => change === CHANGE.ANSWERS).map(({ line }) => line);
+  assert.ok(others.includes('Administer magnesium IV:'), 'no longer for life-threatening asthma');
+});
+
+test('a new, renamed or removed situation waits; a new guideline names its situations', () => {
+  const today = { 2.1: { situations: { Mild: 'a', Worst: 'b' }, actions: { 'Sit up': ['Mild'] } } };
+  const was = { 2.1: { situations: { Mild: 'a', Severe: 'b' }, actions: { 'Sit up': ['Mild'] } } };
+  assert.deepEqual(uncheckedChanges(today, was), [
+    { guideline: '2.1', change: CHANGE.NEW_SITUATION, situation: 'Worst' },
+    { guideline: '2.1', change: CHANGE.GONE_SITUATION, situation: 'Severe' },
+  ]);
+  assert.deepEqual(
+    uncheckedChanges(today, {}).map(({ situation }) => situation),
+    ['Mild', 'Worst'],
+  );
+  assert.deepEqual(uncheckedChanges({}, was), [], 'gone: nothing is asked any more');
+});
+
+test('the words that decided an answer are lost when an update rewords them', () => {
+  const warming = sharedSituationActions.filter(({ words }) => /^Resuscitate the/.test(words));
+  assert.equal(warming.length, 1);
+  const after = contextAfter('11.4', (text) => text.replace('in a warm environment if', 'where'));
+  assert.deepEqual(lostLines(warming, after.quizzed), [
+    { guideline: '11.4', line: warming[0].words },
   ]);
 });
 
@@ -70,8 +108,8 @@ test('a line left out by hand is lost when an update rewords it a lot, not a lit
 
 test('what today’s content still needs checked is named', (t) => {
   const { unchecked, lost } = situationsToCheck();
-  unchecked.forEach(({ guideline, situation, line }) =>
-    t.diagnostic(`Not checked for a second right answer: ${guideline} ${situation}: ${line}`),
+  unchecked.forEach(({ guideline, change, situation, line }) =>
+    t.diagnostic(`Not checked: ${guideline}, ${change}: ${situation || line}`),
   );
   lost.forEach(({ guideline, line }) => t.diagnostic(`No longer in ${guideline}: ${line}`));
 });

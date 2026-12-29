@@ -8,8 +8,8 @@
  *     wrong ones (other values with the same unit, ten times or a tenth, or a wrong unit; see
  *     guidelineQuizNumbers.js, Decision Z14).
  *   Mechanism of action: the first sentence, against other medicines' first sentences.
- * Depends on logic.js, quizDoses.js, guidelineQuizRounds.js, guidelineQuizNumbers.js and
- * guidelineQuizPlay.js.
+ * Depends on logic.js, quizDoses.js, guidelineQuizRounds.js, guidelineQuizNumbers.js,
+ * guidelineQuizPlay.js, medicineTestChecks.js and tickAll.js.
  */
 import { escapeForPattern } from './logic.js';
 import { blockText, isTextBlock, namesMedicine } from './quizDoses.js';
@@ -17,6 +17,7 @@ import { normalisedText, shuffled } from './guidelineQuizRounds.js';
 import { valuesInText, valuePools, numberQuestion } from './guidelineQuizNumbers.js';
 import { isSameFlag } from './guidelineQuizPlay.js';
 import { isWrongFor } from './medicineTestChecks.js';
+import { isExactlyRight } from './tickAll.js';
 
 export const TEST_KIND = { TICK: 'tick', CHOICE: 'choice' };
 // How each non-dose topic (a card key) is asked, and the words above its question.
@@ -314,8 +315,7 @@ export function answeredPage(question, ticked) {
 /** True when an answer is right: the exact set of right points ticked, or the right choice. */
 export function isRightAnswer(question, answer) {
   if (question.kind === TEST_KIND.CHOICE) return question.options[answer] === question.answer;
-  const ticked = [...answer].sort((a, b) => a - b);
-  return ticked.join(',') === question.rightIndexes.join(',');
+  return isExactlyRight(answer, question.rightIndexes);
 }
 
 /* ---------- Best scores (MT-F) ---------- */

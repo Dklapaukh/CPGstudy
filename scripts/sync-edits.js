@@ -22,7 +22,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../src/constants.js';
-import { EDIT_FIELDS, reviewState } from '../src/questionEdits.js';
+import { EDIT_FIELDS, currentEdit, reviewState } from '../src/questionEdits.js';
 import { questionBank } from '../src/editor/questions.js';
 import {
   SCENARIO_EDIT_KIND,
@@ -54,7 +54,8 @@ const contentPath = (name) => fileURLToPath(new URL(`../content/${name}`, import
 const KEPT_KEYS = ['kind', 'off', 'was'];
 
 /** An edit with only the keys the app knows, or null when it is not an edit of a known kind. */
-function cleanEdit(edit) {
+function cleanEdit(saved) {
+  const edit = currentEdit(saved);
   if (!edit || !EDIT_FIELDS[edit.kind]) return null;
   const clean = {};
   [...EDIT_FIELDS[edit.kind], ...KEPT_KEYS].forEach((key) => {

@@ -10,6 +10,7 @@ import {
   mergeReport,
   updateHolds,
 } from '../scripts/contentUpdate.js';
+import { CHANGE } from '../scripts/situationChecks.js';
 import { haveNumbersChanged } from '../scripts/changedNumbers.js';
 import { documentInfo, guidelineData } from '../content/guidelines.js';
 
@@ -111,7 +112,7 @@ function quietReport(lists = {}) {
   };
 }
 
-// No situation question of the Guideline quiz needs checking (GQ-B).
+// No situation question of the Guideline quiz needs checking (GQ-E).
 const situations = { unchecked: [], lost: [] };
 const levels = '===== EMT =====\nMedicines not studied at all (1): Ketamine\n';
 
@@ -224,7 +225,7 @@ test('when a guideline takes another number, its id and so everyone’s marks go
   assert.deepEqual(holds, ['Renumbered or renamed: 1.1 Acute Asthma (was “Asthma”).']);
 });
 
-/* ---------- Guideline quiz questions that nobody has checked (GQ-B) ---------- */
+/* ---------- Guideline quiz questions that nobody has checked (GQ-E) ---------- */
 
 /** The holds of an update with nothing else flagged. */
 const holdsFor = (toCheck) =>
@@ -236,26 +237,36 @@ const holdsFor = (toCheck) =>
     situations: toCheck,
   });
 
-test('updateHolds: an unchecked situation question, or a lost listed line, waits for the owner', () => {
-  const [added, ...noMore] = holdsFor({
+test('updateHolds: a changed situation or right answer, or a lost line, waits for the owner', () => {
+  const [changed, ...noMore] = holdsFor({
     unchecked: [
-      { guideline: '2.1', situation: 'Severe asthma', line: 'Give a new treatment.' },
-      { guideline: '2.2', situation: 'Very severe COPD' },
+      { guideline: '2.1', change: CHANGE.NEW_ACTION, line: 'Give a new treatment.' },
+      { guideline: '2.2', change: CHANGE.NEW_SITUATION, situation: 'Very severe COPD' },
     ],
     lost: [],
   });
   assert.deepEqual(noMore, []);
-  assert.match(added, /a right answer could be marked wrong\. Before merging, ask Claude/);
+  assert.match(changed, /a right answer could be marked wrong\. Before merging, ask Claude/);
   assert.match(
-    added,
-    /2\.1, Severe asthma: “Give a new treatment\.”; 2\.2: a new choice, “Very sev/,
+    changed,
+    /2\.1: a new or reworded action, “Give a new treatment\.”; 2\.2: a new situation to choose from, “Very sev/,
   );
   const [lost, ...none] = holdsFor({
     unchecked: [],
     lost: [{ guideline: '2.9', line: `Encourage ${'small '.repeat(40)}feeds.` }],
   });
   assert.deepEqual(none, []);
-  assert.match(lost, /more than one right answer.*2\.9: “Encourage small .*…”\.$/);
+  assert.match(lost, /worked out by hand.*2\.9: “Encourage small .*…”\.$/);
+});
+
+test('updateHolds: every change to the situations has words of its own', () => {
+  Object.values(CHANGE).forEach((change) => {
+    const [hold] = holdsFor({
+      unchecked: [{ guideline: '2.1', change, situation: 'Severe', line: 'Sit up' }],
+      lost: [],
+    });
+    assert.match(hold, /2\.1: .*“(Severe|Sit up)”/, change);
+  });
 });
 
 test('updateHolds: quiz questions that could not be checked wait too, also when left out', () => {

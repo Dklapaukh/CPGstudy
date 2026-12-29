@@ -113,18 +113,18 @@ const fillTracker = (page, notes) =>
   }, notes);
 
 const FLASHCARD = 'cpg-14-31|adverse'; // Midazolam, common adverse effects: short, and no dose
-// Exacerbation of Asthma (2.1): the question shown, by the seed that deals it. Its wrong answers
-// have nothing to do with asthma. Taking the pictures stops when the app would ask anything else.
+// Exacerbation of Asthma (2.1): the question shown. Its wrong answers have nothing to do with
+// asthma. Taking the pictures stops when the app could no longer ask it with these choices.
 const QUIZ = {
   guidelineId: 'cpg-2-1',
-  seed: 4008,
   prompt: 'Which of these is a red flag in Exacerbation of Asthma?',
   answer: 'Unable to talk in full sentences.',
   wrong: [
     'Altered sensation in the saddle area.',
-    'Associated with a bite wound.',
     'Urinary retention.',
+    'Associated with a bite wound.',
   ],
+  shuffle: 0.3, // puts the right one third
 };
 
 /* ---------- The pictures ---------- */
@@ -159,24 +159,29 @@ async function flashcard(page) {
   await scrollToTop(page, '.quiz-left');
 }
 
-/** The Guideline quiz question in QUIZ, answered right. */
+/** The Guideline quiz question in QUIZ, in the place of the last one on red flags, answered right. */
 async function guidelineQuiz(page) {
-  const asked = await page.evaluate(async ({ guidelineId, seed, answer }) => {
+  const asked = await page.evaluate(async ({ guidelineId, answer, wrong, shuffle }) => {
     const { state } = await import('/src/state.js');
+    const { sections } = await import('/src/guidelines.js');
     const { startGuidelineQuiz } = await import('/src/guidelineQuizState.js');
+    const { guidelineQuestions, playContext, questionStep } =
+      await import('/src/guidelineQuizPlay.js');
     const { renderGuidelineQuizScreen } = await import('/src/views/guidelineQuizView.js');
-    let last = seed;
-    startGuidelineQuiz(guidelineId, () => {
-      last = (last * 16807) % 2147483647;
-      return last / 2147483647;
-    });
+    const context = playContext(sections, {});
+    const quizzed = context.quizzed.find(({ id }) => id === guidelineId);
+    const question = guidelineQuestions(quizzed, context).find(
+      (each) => each.kind === 'red-flag' && each.answer === answer,
+    );
+    if (!question || !wrong.every((flag) => question.pool.includes(flag))) return null;
+    const step = questionStep({ ...question, wrong }, quizzed, context, () => shuffle);
+    startGuidelineQuiz(guidelineId);
     const quiz = state.guidelineQuiz;
-    quiz.index = quiz.steps.findIndex((step) => step.type === 'red-flag' && step.answer === answer);
-    if (quiz.index < 0) return null;
-    const { prompt, choices } = quiz.steps[quiz.index];
+    quiz.index = quiz.steps.findLastIndex(({ type }) => type === 'red-flag');
+    quiz.steps[quiz.index] = step;
     renderGuidelineQuizScreen();
-    document.querySelectorAll('.choice-buttons button')[choices.indexOf(answer)].click();
-    return { prompt, choices: [...choices].sort() };
+    document.querySelectorAll('.choice-buttons button')[step.choices.indexOf(answer)].click();
+    return { prompt: step.prompt, choices: [...step.choices].sort() };
   }, QUIZ);
   const expected = { prompt: QUIZ.prompt, choices: [QUIZ.answer, ...QUIZ.wrong].sort() };
   if (JSON.stringify(asked) !== JSON.stringify(expected)) {

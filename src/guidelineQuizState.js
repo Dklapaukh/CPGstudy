@@ -6,7 +6,7 @@
  * note = JSON { best, at, last, lastAt }), so it is saved, uploaded and merged by the same code
  * as the guidelines and needs no backend change.
  * Depends on state.js, entryStore.js, guidelineOfDayState.js, guidelines.js, logic.js, content/related.js,
- * content/card-edits.js and the three guidelineQuiz files.
+ * content/card-edits.js, tickAll.js and the three guidelineQuiz files.
  */
 import { state } from './state.js';
 import { saveEntry } from './entryStore.js';
@@ -17,6 +17,7 @@ import { relatedLinks } from '../content/related.js';
 import { cardEdits } from '../content/card-edits.js';
 import { quizGuidelines, markRound } from './guidelineQuizRounds.js';
 import { buildPlay, playTotal, playContext } from './guidelineQuizPlay.js';
+import { withTickToggled, isExactlyRight } from './tickAll.js';
 import { GUIDELINE_QUIZ_ENTRY_PREFIX } from './constants.js';
 
 const PERCENT = 100;
@@ -126,6 +127,8 @@ const freshStep = (step) => ({
   discarded: [],
   marked: null,
   picked: null,
+  ticked: [],
+  checked: false,
 });
 
 /** True while the current ordering round can still be changed. */
@@ -193,6 +196,32 @@ export function pickChoice(choiceIndex) {
   if (step.choices[choiceIndex] === step.answer) quiz.score += 1;
 }
 
+/** Ticks or unticks one situation of a tick question before it is checked. */
+export function tickChoice(choiceIndex) {
+  const step = currentStep();
+  const quiz = state.guidelineQuiz;
+  if (!step || step.kind !== 'tick' || quiz.checked) return;
+  quiz.ticked = withTickToggled(quiz.ticked, choiceIndex);
+}
+
+/** Checks a tick question: one mark for exactly the right ticks. */
+function checkTicks() {
+  const quiz = state.guidelineQuiz;
+  if (quiz.checked) return;
+  quiz.checked = true;
+  if (isExactlyRight(quiz.ticked, currentStep().rightIndexes)) quiz.score += 1;
+}
+
+/** The Check button: marks an ordering round or a tick question. */
+export function checkStep() {
+  if (currentStep()?.kind === 'tick') checkTicks();
+  else checkRound();
+}
+
+/** True once the step being shown is answered: a round or ticks checked, or a choice picked. */
+export const isStepAnswered = (quiz) =>
+  Boolean(quiz.marked || quiz.checked || quiz.picked !== null);
+
 /** The score as a whole percent. */
 export const percentOf = (score, total) => (total ? Math.round((score / total) * PERCENT) : 0);
 
@@ -200,8 +229,7 @@ export const percentOf = (score, total) => (total ? Math.round((score / total) *
 export function nextStep() {
   const quiz = state.guidelineQuiz;
   if (!quiz || quiz.finished) return;
-  const answered = quiz.marked || quiz.picked !== null;
-  if (!answered) return;
+  if (!isStepAnswered(quiz)) return;
   quiz.index += 1;
   Object.assign(quiz, freshStep(quiz.steps[quiz.index]));
   if (quiz.index >= quiz.steps.length) {

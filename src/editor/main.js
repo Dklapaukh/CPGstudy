@@ -39,6 +39,7 @@ import {
   LIST_FIELDS,
   REVIEW,
   snapshot,
+  currentEdit,
   withEdit,
   reviewState,
   editFromValues,
@@ -208,7 +209,9 @@ async function request(body) {
   state.isLoading = false;
   if (reply.ok) {
     state.name = reply.name;
-    state.edits = reply.edits || {};
+    state.edits = Object.fromEntries(
+      Object.entries(reply.edits || {}).map(([id, edit]) => [id, currentEdit(edit)]),
+    );
   } else {
     if (SIGN_OUT_ERRORS.has(reply.error)) signOut();
     state.message = refusalMessage(reply.error, EDITOR_MESSAGES);

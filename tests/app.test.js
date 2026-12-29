@@ -844,6 +844,19 @@ test('Practice level limits the quiz to the medicines of one ATP and is saved', 
   await sleep(30);
 });
 
+/** Answers a guideline quiz question right: ticks every right one and checks, or picks it. */
+function answerRight(step) {
+  if (step.kind === 'tick') {
+    step.rightIndexes.forEach((index) =>
+      click($(`[data-action="guideline-quiz-tick"][data-choice="${index}"]`)),
+    );
+    click($('[data-action="guideline-quiz-check"]'));
+    return;
+  }
+  const right = step.choices.indexOf(step.answer);
+  click($(`[data-action="guideline-quiz-pick"][data-choice="${right}"]`));
+}
+
 /** Plays the current ordering round perfectly with the buttons: distractors aside, then arrows. */
 function playRoundPerfectly(step) {
   step.cards.forEach((card, index) => {
@@ -926,11 +939,7 @@ test('the Guideline quiz orders cards with arrows, marks them, and saves the bes
       assert.ok($('.order-answers'), 'the guideline order is shown after Check');
     } else {
       assert.match(reportContext().lines.join('\n'), /Answer given by the app: /);
-      click(
-        $(
-          `[data-action="guideline-quiz-pick"][data-choice="${step.choices.indexOf(step.answer)}"]`,
-        ),
-      );
+      answerRight(step);
       assert.equal($('.round-bar__verdict').textContent, '✓ Right');
     }
     click($('[data-action="guideline-quiz-next"]'));
@@ -982,9 +991,8 @@ test('marked answers pop or shake once, and a missed answer is highlighted (MO-F
   assert.ok($('.order-card--right .mark-tick') || $('.order-card--wrong'), 'a ✓ to draw, or ✗');
   while (state.guidelineQuiz.steps[state.guidelineQuiz.index].kind !== 'choice') {
     click($('[data-action="guideline-quiz-next"]'));
-    if (state.guidelineQuiz.steps[state.guidelineQuiz.index].kind === 'order') {
-      click($('[data-action="guideline-quiz-check"]'));
-    }
+    const check = $('[data-action="guideline-quiz-check"]');
+    if (check) click(check);
   }
   const step = state.guidelineQuiz.steps[state.guidelineQuiz.index];
   const wrong = step.choices.findIndex((choice) => choice !== step.answer);
@@ -1154,8 +1162,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
       playRoundPerfectly(step);
       click($('[data-action="guideline-quiz-check"]'));
     } else {
-      const right = step.choices.indexOf(step.answer);
-      click($(`[data-action="guideline-quiz-pick"][data-choice="${right}"]`));
+      answerRight(step);
     }
     click($('[data-action="guideline-quiz-next"]'));
   }
@@ -1258,8 +1265,7 @@ test('Guideline of the day: marking it or finishing its quiz brings Today’s st
       playRoundPerfectly(step);
       click($('[data-action="guideline-quiz-check"]'));
     } else {
-      const right = step.choices.indexOf(step.answer);
-      click($(`[data-action="guideline-quiz-pick"][data-choice="${right}"]`));
+      answerRight(step);
     }
     click($('[data-action="guideline-quiz-next"]'));
   }

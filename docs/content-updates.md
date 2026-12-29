@@ -34,12 +34,12 @@
   `checks` on `main`, which publishes the update (pushes by the workflow token start no
   workflows). Otherwise it waits for the owner as before; a merge by hand starts `checks` itself.
 - Situation questions (GQ-C in `guideline-quiz.md`, `scripts/situationChecks.js`): the update also
-  waits when "Which situation is this action for?" would ask something not in
-  `content/situation-questions-checked.json` (a new or reworded action, or a new situation to choose
-  from), or a line of `content/shared-situation-actions.js` matches no action any more. Before
-  merging, on the update's branch: run `node scripts/situationChecks.js` to list them; check each
-  against the guideline; add any with a second right answer to the shared list, and correct or
-  remove lost lines there; then `node scripts/situationChecks.js --record` and commit both files.
+  waits when anything differs from `content/situation-questions-checked.json` in a guideline that asks
+  "Which situations is this action for?" (a new, removed or changed situation; a new, reworded or removed
+  action; other right answers), or when a line or the `words` of `content/shared-situation-actions.js` are no
+  longer in the guideline. Before merging, on the update's branch: run `node scripts/situationChecks.js` to list
+  them; check each action against every situation of its guideline, and correct that list; then
+  `node scripts/situationChecks.js --record` and commit both files.
   Merged without that, the app still works, but every later update waits for the same questions.
 - If nothing changed, it runs `--check`, which fails (a red run) if the converter no longer
   gives the rebuild recorded in `content/pdf-rebuild.json`.
@@ -114,7 +114,7 @@
   the rest publish themselves"): `scripts/changedNumbers.js` compares every number with the words
   after it, anywhere but the version history. Editors' changes still publish themselves; each one
   learners will see is posted on a GitHub issue, which emails the owner.
-- GQ-C (Claude, 29 Dec 2026): an update with unchecked situation questions waits (above).
+- GQ-C (Claude, 29 Dec 2026): an update with unchecked situation answers waits (above).
 - F34 (23 Dec 2026): an update that renumbers or renames a guideline waits for the owner.
 - F8 (owner, 23 Dec 2026: "Next time it opens, plus a small bar"): replaces UR-A's network first, U
   (nothing changes until "Update now"), T (the bar is for guidelines only) and F38.

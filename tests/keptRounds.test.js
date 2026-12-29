@@ -276,3 +276,82 @@ test('it is the account’s own: another person on the phone never sees it', asy
   await open('#activities');
   assert.match(rowLine('draw-up'), /^Carry on/, 'and waits for them');
 });
+
+/** The guideline quiz of asthma at its question on magnesium, made by the app. */
+async function openMagnesiumQuestion() {
+  const { guidelineData } = await import('../content/guidelines.js');
+  const { guidelineQuestions, playContext, questionStep } =
+    await import('../src/guidelineQuizPlay.js');
+  const context = playContext(guidelineData.sections, {});
+  const asthma = context.quizzed.find(({ number }) => number === '2.1');
+  const magnesium = guidelineQuestions(asthma, context).find(
+    ({ kind, line }) => kind === 'situation' && line === 'Administer magnesium IV:',
+  );
+  const { startGuidelineQuiz } = await import('../src/guidelineQuizState.js');
+  await open('#guideline-quiz');
+  startGuidelineQuiz(asthma.id);
+  const step = questionStep(magnesium, asthma, context, () => 0.5);
+  Object.assign(state.guidelineQuiz, { steps: [step, step], total: 2 });
+  navigation.route();
+  return step;
+}
+const option = (index) => $(`.choice-buttons [data-choice="${index}"]`);
+const optionTexts = () =>
+  [...$('.choice-buttons').children].map((each) => each.textContent.replace(/\s+/g, ' ').trim());
+
+test('guideline quiz: ticks are kept, and missing one situation is not right', async () => {
+  const step = await openMagnesiumQuestion();
+  assert.match($('.quiz-prompt').textContent, /^Which situations is this action for\?/);
+  assert.equal($('[data-push]'), null, 'nothing to push up');
+  const severe = step.choices.indexOf('Severe asthma');
+  click(option(severe));
+  assert.equal(option(severe).getAttribute('aria-pressed'), 'true');
+  assert.equal(state.guidelineQuiz.score, 0, 'nothing is marked before Check');
+  await closeAndReopen();
+  assert.deepEqual(state.guidelineQuiz.ticked, [severe], 'the phone reloaded the app');
+  assert.equal(option(severe).getAttribute('aria-pressed'), 'true');
+
+  click($('[data-action="guideline-quiz-check"]'));
+  assert.equal(state.guidelineQuiz.score, 0, 'one of the two is not a mark');
+  assert.match($('.round-bar__verdict').textContent, /Not quite/);
+  const texts = optionTexts();
+  assert.ok(texts.includes('✓ Severe asthma'));
+  assert.ok(texts.includes('Missed: Immediately life-threatening asthma'));
+  assert.ok(texts.includes('Mild to moderate asthma'));
+  assert.ok($('.line-sheet'), 'the guideline’s line');
+  await closeAndReopen();
+  assert.deepEqual(optionTexts(), texts, 'the marks come back too');
+
+  click($('[data-action="guideline-quiz-next"]'));
+  assert.deepEqual(state.guidelineQuiz.ticked, [], 'the next question starts empty');
+  step.rightIndexes.forEach((index) => click(option(index)));
+  click($('[data-action="guideline-quiz-check"]'));
+  assert.equal(state.guidelineQuiz.score, 1, 'both, and no other');
+  click($('[data-action="guideline-quiz-next"]'));
+  assert.ok(state.guidelineQuiz.finished);
+});
+
+test('guideline quiz: a tick too many is not right', async () => {
+  const step = await openMagnesiumQuestion();
+  step.choices.forEach((_, index) => click(option(index)));
+  click($('[data-action="guideline-quiz-check"]'));
+  assert.equal(state.guidelineQuiz.score, 0);
+  assert.ok(optionTexts().includes('✗ Not this one: Mild to moderate asthma'));
+});
+
+test('guideline quiz: a round with the old one-answer situation question still plays', async () => {
+  const step = await openMagnesiumQuestion();
+  const { rightIndexes, ...rest } = step;
+  const old = { ...rest, kind: 'choice', answer: step.choices[rightIndexes[0]] };
+  Object.assign(state.guidelineQuiz, { steps: [old, step] });
+  // As the version before this one kept it.
+  delete state.guidelineQuiz.ticked;
+  delete state.guidelineQuiz.checked;
+  navigation.route();
+  click(option(rightIndexes[0]));
+  await closeAndReopen();
+  assert.equal(state.guidelineQuiz.score, 1);
+  click($('[data-action="guideline-quiz-next"]'));
+  click(option(rightIndexes[0]));
+  assert.deepEqual(state.guidelineQuiz.ticked, [rightIndexes[0]]);
+});

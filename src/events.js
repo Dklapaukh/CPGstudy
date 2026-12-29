@@ -117,7 +117,8 @@ import {
   moveCardBy,
   discardCard,
   returnCard,
-  checkRound,
+  checkStep,
+  tickChoice,
   pickChoice,
   nextStep,
   endGuidelineQuiz,
@@ -1182,10 +1183,11 @@ const clickActions = {
   'guideline-quiz-down': changeGuidelineQuiz((button) => moveCardBy(cardIndexOf(button), 1)),
   'guideline-quiz-discard': changeGuidelineQuiz((button) => discardCard(cardIndexOf(button))),
   'guideline-quiz-return': changeGuidelineQuiz((button) => returnCard(cardIndexOf(button))),
-  'guideline-quiz-check': changeGuidelineQuiz(marking(checkRound)),
+  'guideline-quiz-check': changeGuidelineQuiz(marking(checkStep)),
   'guideline-quiz-pick': changeGuidelineQuiz(
     marking((button) => pickChoice(Number(button.dataset.choice))),
   ),
+  'guideline-quiz-tick': changeGuidelineQuiz((button) => tickChoice(Number(button.dataset.choice))),
   'guideline-quiz-next': changeGuidelineQuiz(nextStep, true),
   'guideline-quiz-again': changeGuidelineQuiz(
     () => startGuidelineQuiz(state.guidelineQuiz.guidelineId),

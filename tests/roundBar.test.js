@@ -138,6 +138,10 @@ test('Guideline quiz: a wrong answer says so in the bar, and the answer in the p
       assert.deepEqual(bar(), ['Check', true, `Step ${index + 1} of ${steps.length}`]);
       click($(act('guideline-quiz-check')));
       assert.match(bar()[2], /^(✓ Right|✗ Not quite), \d+ of \d+ right$/);
+    } else if (step.kind === 'tick') {
+      assert.deepEqual(bar(), ['Check', true, `Step ${index + 1} of ${steps.length}`]);
+      click($(act('guideline-quiz-check')));
+      assert.equal(bar()[2], '✗ Not quite', 'nothing ticked; the page names those missed');
     } else {
       assert.deepEqual(bar().slice(0, 2), [next, false]);
       const wrong = step.choices.findIndex((choice) => choice !== step.answer);
