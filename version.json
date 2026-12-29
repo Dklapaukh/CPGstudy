@@ -123,8 +123,6 @@
     "src/report.js",
     "src/roster.js",
     "src/roundKinds.js",
-    "src/runCodeEvents.js",
-    "src/runCodes.js",
     "src/scenarioComments.js",
     "src/scenarioDraft.js",
     "src/scenarioEdits.js",
@@ -265,6 +263,9 @@
     "icons/skills/opa.png",
     "icons/skills/npa.png",
     "src/situationAnswers.js",
-    "content/shared-situation-actions.js"
+    "content/shared-situation-actions.js",
+    "src/runOffers.js",
+    "src/runOfferEvents.js",
+    "src/views/runOffersView.js"
   ]
 }

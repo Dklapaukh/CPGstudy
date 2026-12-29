@@ -40,7 +40,7 @@ How each part works, one file each in `docs/`.
 - [Unfinished rounds](docs/unfinished-rounds.md): a quiz, test or round kept on the phone and carried on
 - [Verbal scenarios](docs/scenarios.md): includes the debrief and reviewing scenarios
 - [Scenario design and variations](docs/scenario-variations.md): why scenarios are built as they are: levels, openings, variation cards, benchmark sets
-- [Custom verbal scenarios and run codes](docs/custom-scenarios.md): Write your own, running one for anyone by their code
+- [Custom verbal scenarios and runs for others](docs/custom-scenarios.md): Write your own, and sending a run to anyone as a request they accept
 - [Anonymised jobs](docs/anonymised-jobs.md): kept outside the app; links in Activities open work pages
 
 **Staff pages**

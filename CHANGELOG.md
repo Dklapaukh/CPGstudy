@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-29: Verbal scenarios: a run for someone else is sent to them by name or email, and goes in their record once they add it, in place of
+  the 6-letter run code (feature 58, CS-I, CS-J, `docs/custom-scenarios.md`). Needs a database change.
 - 2026-12-29: Guideline quiz: "Which situation is this action for?" is no longer asked when another situation is right too (113 of 195 left
   out, GQ-B); a guidelines update that brings unchecked ones waits for the owner (GQ-C, `docs/guideline-quiz.md`).
 
