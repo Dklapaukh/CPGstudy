@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-29, fourth (walkthrough; scenario runs as requests; notifications offered; fairer Guideline quiz)
+
 - 2026-12-29: The installed app offers notifications once, just after signing in, or as it next opens for people already signed in (NT-H,
   `docs/notifications.md`). The phone's Back works after signing in from the demo.
 - 2026-12-29: A walkthrough of the app, offered at the top of the demo ("New here? Take the tour"): nine cards with real screens, ending in Get the

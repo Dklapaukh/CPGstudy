@@ -73,7 +73,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 5    | Related guidelines and Learn next | `list-and-settings` | Live |
 | 6, 7 | Daily check of the EAS PDF and rebuild; "Update now" | `content-updates` | Live |
 | 8, 10, 11, 16 | Medicines quiz; its practice level (ATP) filter; "X of Y mastered" | `medicines-quiz` | Live |
-| 9, 17 | Guideline quiz; Pick the guideline | `guideline-quiz` | Live; one right answer to each situation question (GQ-B, GQ-C) on `dev` |
+| 9, 17 | Guideline quiz; Pick the guideline | `guideline-quiz` | Live; ticking every right situation is being built |
 | 12   | Manager view | `manager` | Live |
 | 13   | Editor page | `editor` | Live; rework planned (8.5 item 7) |
 | 14, 24 | Study streak and Data tab; days off and rosters | `streak-and-stats` | Live |
@@ -92,7 +92,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 33   | Guideline of the day and shift reminders | `guideline-of-the-day` | Live; team totals later (GD-F) |
 | 34   | Settings › General, "Clinical clean" look | `list-and-settings` | Live |
 | 35   | Reviewed related guidelines, all 179 lists | `related-guidelines` | Live |
-| 36   | Custom verbal scenarios, and runs for someone else | `custom-scenarios` | Live; its run codes are replaced by feature 58 on `dev` |
+| 36   | Custom verbal scenarios, and runs for someone else | `custom-scenarios` | Live |
 | 37   | New design direction | `design-direction` | Phases 1 to 3 live; Phase 4 not built (8.6) |
 | 38   | Draw up the dose | `draw-up` | Live |
 | 39   | New name, "Up to Scratch", and logo | `logo` | Live |
@@ -113,9 +113,9 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 55   | Accept a shared job in one tap, on Skills or on the notification without opening the app | `notifications` (NT-G), `skills-log` (SK-CT) | Live |
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
-| 58   | Requests to accept, in place of run codes and mentor codes | `custom-scenarios` (CS-I, CS-J), plan 8.12 | Scenario runs on `dev`, waiting for the owner on the preview; mentoring not started |
+| 58   | Requests to accept, in place of run codes and mentor codes | `custom-scenarios` (CS-I, CS-J), plan 8.12 | Scenario runs live; mentoring not started |
 | 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T, MV-U) | Live |
-| 60   | A walkthrough on a first visit to the demo | `walkthrough` | On `dev`, waiting for the owner on the preview |
+| 60   | A walkthrough on a first visit to the demo | `walkthrough` | Live |
 
 ### 8.2 Decisions
 
@@ -168,7 +168,7 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 From the owner's preview check (29 Dec 2026), answered the same day:
 
 - Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
-  every situation the action is called for. The release waits for the first two; the quiz goes in the one after.
+  every situation the action is called for. The first two are live; the quiz goes in the next release.
 - The 27 quiz questions marked "Judgement": "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
   mild to moderate only ("the implication is that in severe bronchiolitis a child can't swallow oral paracetamol"); single shocks every two
   minutes, VF or VT and torsades ("i agree with you"); place an SGA in a newborn, under 60 only ("you wouldn't use an sga for a heart rate of
@@ -189,9 +189,6 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **90.** On the preview, changed since you checked it (29 Dec 2026): (a) in a private window, "New here? Take the tour" is at the top and the
-    walkthrough opens only from it; (b) if you can, on a phone that has never allowed the preview's notifications: open the installed preview,
-    signed in; it offers them once. Then say "release", with your yes to the live database change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -336,9 +333,8 @@ the dot and the notification.
 - Database functions check everything; the new tables are closed to direct changes. Limits on requests waiting, and the hourly notification limit (NT-F).
 - Phones can run an older app for a while, so the old code functions stay for one release after their screens go, then are dropped.
 
-**Step 1: scenario runs.** Built 29 Dec 2026 (CS-I, CS-J, `docs/custom-scenarios.md`): on `dev`, waiting for the owner on the preview. Its release
-first runs `supabase/changes/2026-12-29-2-run-offers.sql` on the live database, then deploys `job-notices`, then publishes the app; the test
-project has both. In the release after it, `run_codes` and its functions are dropped.
+**Step 1: scenario runs.** Live since 29 Dec 2026 (CS-I, CS-J, `docs/custom-scenarios.md`). Still to do, in the next release: drop `run_codes` and its
+functions, which the older app used.
 
 **Step 2: check older accounts** (before step 3)
 
@@ -407,16 +403,17 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (29 Dec 2026).** Features 1 to 57 and 59 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses
-(8.4 item 7), and the looks of feature 37 (Phase 4) are not built. What each release held is in `CHANGELOG.md`. Only the regular user has been told
-about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-1-private-scores.sql`.
+**Now (29 Dec 2026).** Features 1 to 60 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses
+(8.4 item 7), and the looks of feature 37 (Phase 4) are not built, and
+feature 58's mentoring half is not started. What each release held is in `CHANGELOG.md`. Only the regular user has been told
+about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-2-run-offers.sql`.
 
-**On `dev`, waiting for the owner on the preview (8.4 item 90):** the Guideline quiz fix (GQ-B, GQ-C), scenario runs as requests (58, step 1)
-and the walkthrough (60). `scripts/tour-pictures.js` retakes the walkthrough's pictures when a pictured screen changes.
+**Being built:** the Guideline quiz's tick-every-situation questions (8.3), for the next release. `scripts/tour-pictures.js` retakes the walkthrough's
+pictures when a pictured screen changes.
 
 **Next, in order.**
 
-1. The owner's checks (8.4 item 90), then the release (its database step is in 8.12).
+1. The new quiz questions: the owner's answers (8.3), a fresh review, then the release, which also drops the run codes (8.12).
 2. Mentoring by request (8.12, steps 2 and 3), after that release.
 3. The review panel's ideas the owner agreed with (below).
 4. Try Microsoft sign-in again (SB-Q).
