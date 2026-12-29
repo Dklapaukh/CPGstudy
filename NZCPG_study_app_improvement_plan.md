@@ -168,11 +168,12 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 From the owner's preview check (29 Dec 2026), answered the same day:
 
 - Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
-  every situation the action is called for. The first two are live; the quiz goes in the next release.
-- The 27 quiz questions marked "Judgement": "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
+  every situation the action is called for. The first two are live; the quiz is on the preview for the next release.
+- The quiz questions marked "Judgement" (27, now 72 as every tick must be certain): "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
   mild to moderate only ("the implication is that in severe bronchiolitis a child can't swallow oral paracetamol"); single shocks every two
   minutes, VF or VT and torsades ("i agree with you"); place an SGA in a newborn, under 60 only ("you wouldn't use an sga for a heart rate of
-  60-100"). The other 24 wait for his check of Claude's list.
+  60-100"); these three are asked. The other 69 wait for his answers on the private page "Quiz answers to check" (his copied text says what to change;
+  how: "Bringing one back" in `docs/guideline-quiz.md`).
 
 Later, no answer needed yet:
 
@@ -185,10 +186,12 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 91.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 92.
 
 **Due now**
 
+- **91.** Open the private page "Quiz answers to check" (in the 29 Dec 2026 chat), go through the 69 questions, tap Copy my answers and paste
+    them to Claude (8.3). Then play the quiz on the preview.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -408,7 +411,7 @@ Goal: a programmer who does not know the project can read any function once and 
 feature 58's mentoring half is not started. What each release held is in `CHANGELOG.md`. Only the regular user has been told
 about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-2-run-offers.sql`.
 
-**Being built:** the Guideline quiz's tick-every-situation questions (8.3), for the next release. `scripts/tour-pictures.js` retakes the walkthrough's
+**On the preview, for the next release:** the Guideline quiz's tick-every-situation questions (8.3). `scripts/tour-pictures.js` retakes the walkthrough's
 pictures when a pictured screen changes.
 
 **Next, in order.**

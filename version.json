@@ -269,6 +269,8 @@
     "src/views/runOffersView.js",
     "src/tourCards.js",
     "src/tour.js",
+    "src/tickAll.js",
+    "src/views/tickOptions.js",
     "src/views/tourView.js",
     "styles/tour.css",
     "icons/tour/draw-up-dark.webp",

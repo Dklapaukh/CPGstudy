@@ -5,6 +5,9 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-29: Guideline quiz: "Which situations is this action for?" is now tick all that apply, right only with every one ticked and no others; it
+  shows any missed (GQ-E). 127 questions, up from 82. A PDF update that changes one of these guidelines waits for the owner.
+
 ## Release 2026-12-29, fourth (walkthrough; scenario runs as requests; notifications offered; fairer Guideline quiz)
 
 - 2026-12-29: The installed app offers notifications once, just after signing in, or as it next opens for people already signed in (NT-H,
