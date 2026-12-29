@@ -266,6 +266,26 @@
     "content/shared-situation-actions.js",
     "src/runOffers.js",
     "src/runOfferEvents.js",
-    "src/views/runOffersView.js"
+    "src/views/runOffersView.js",
+    "src/tourCards.js",
+    "src/tour.js",
+    "src/views/tourView.js",
+    "styles/tour.css",
+    "icons/tour/draw-up-dark.webp",
+    "icons/tour/draw-up-light.webp",
+    "icons/tour/flashcards-dark.webp",
+    "icons/tour/flashcards-light.webp",
+    "icons/tour/guidelines-dark.webp",
+    "icons/tour/guidelines-light.webp",
+    "icons/tour/mentoring-dark.webp",
+    "icons/tour/mentoring-light.webp",
+    "icons/tour/quizzes-dark.webp",
+    "icons/tour/quizzes-light.webp",
+    "icons/tour/scenarios-dark.webp",
+    "icons/tour/scenarios-light.webp",
+    "icons/tour/skills-dark.webp",
+    "icons/tour/skills-light.webp",
+    "icons/tour/streak-dark.webp",
+    "icons/tour/streak-light.webp"
   ]
 }

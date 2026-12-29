@@ -115,6 +115,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
 | 58   | Requests to accept, in place of run codes and mentor codes | `custom-scenarios` (CS-I, CS-J), plan 8.12 | Scenario runs on `dev`, waiting for the owner on the preview; mentoring not started |
 | 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T, MV-U) | Live |
+| 60   | A walkthrough on a first visit to the demo | `walkthrough` | On `dev`, waiting for the owner on the preview |
 
 ### 8.2 Decisions
 
@@ -184,7 +185,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
     scenario, "Save this run to" › Someone else, type Test1's email, Find, tap the name, rate one thing, Save the run: "Sent". (c) Test: "Sent,
     waiting for an answer", at the foot of Verbal scenarios, shows no score. (d) Test1: the notification names Test only; tap it, then Add to
     my record. (e) Send another and try No thanks, and one more and try Withdraw. (f) Guideline quiz, asthma: no question asks which
-    situation magnesium or a steroid is for.
+    situation magnesium or a steroid is for. (g) In a private window, open the preview: the walkthrough shows. Try Next, a swipe and the phone's
+    Back, then Skip; tap "Take the tour" and go to the last card, Get the app.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -432,7 +434,8 @@ Goal: a programmer who does not know the project can read any function once and 
 (8.4 item 7), and the looks of feature 37 (Phase 4) are not built. What each release held is in `CHANGELOG.md`. Only the regular user has been told
 about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-1-private-scores.sql`.
 
-**On `dev`, waiting for the owner on the preview (8.4 item 90):** the Guideline quiz fix (GQ-B, GQ-C) and scenario runs as requests (58, step 1).
+**On `dev`, waiting for the owner on the preview (8.4 item 90):** the Guideline quiz fix (GQ-B, GQ-C), scenario runs as requests (58, step 1)
+and the walkthrough (60). `scripts/tour-pictures.js` retakes the walkthrough's pictures when a pictured screen changes.
 
 **Next, in order.**
 
