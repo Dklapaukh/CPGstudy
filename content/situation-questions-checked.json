@@ -1,0 +1,214 @@
+{
+  "2.1": {
+    "Mild to moderate asthma": [
+      "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators."
+    ],
+    "Severe asthma": [],
+    "Immediately life-threatening asthma": [
+      "Administer adrenaline IV:",
+      "An ICP or CCP may administer ketamine if an adult patient is severely agitated and this is preventing the ability to safely provide treatment or transport:"
+    ]
+  },
+  "2.2": {
+    "Mild to moderate COPD": [
+      "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators."
+    ],
+    "Severe COPD": [
+      "Consider 0.5 mg of midazolam IV for severe anxiety. Administer sparingly and repeat only if required, every five minutes, provided the patient is able to obey commands at all times."
+    ],
+    "Imminent respiratory arrest": [
+      "Administer adrenaline IV in addition to the treatments for severe COPD:",
+      "Do not administer midazolam."
+    ]
+  },
+  "2.3": {
+    "If the patient is conscious and ventilation is adequate": [],
+    "If the patient is conscious and ventilation is inadequate": [
+      "Perform up to five back blows.",
+      "Perform up to five chest thrusts.",
+      "Alternate between cycles of back blows and chest thrusts until the obstruction is cleared, or the patient becomes unconscious."
+    ],
+    "If the patient is unconscious and ventilation is adequate": [
+      "Place the patient on their side."
+    ]
+  },
+  "2.7": {
+    "Mild respiratory distress": ["Consider the likelihood that transport may not be required."],
+    "Moderate to severe respiratory distress": [
+      "Administer 5 mg of nebulised adrenaline.",
+      "Repeat nebulised adrenaline as required every ten minutes."
+    ]
+  },
+  "2.8": {
+    "If the airway is patent": [
+      "Consider other causes for respiratory distress if the stoma is patent."
+    ],
+    "If the airway is not patent": [
+      "Inspect the stoma. Only remove potentially blocked devices if necessary and try to leave the outer tracheostomy tube and any internal prosthetic devices in place.",
+      "Apply suction using a suction catheter.",
+      "If normal breathing is restored following removal of a blocked inner tracheostomy tube, the tube can be cleaned and re-inserted.",
+      "If a suction catheter cannot be passed:"
+    ]
+  },
+  "2.9": {
+    "Mild to moderate bronchiolitis": [],
+    "Severe bronchiolitis": [
+      "If respiratory arrest appears imminent, consider assisting ventilation with a manual ventilation bag and mask with PEEP."
+    ]
+  },
+  "3.4": {
+    "Controlling hypertension": [
+      "If the systolic BP is greater than 180 mmHg or the diastolic BP is greater than 110 mmHg, commence the following treatment to maintain a systolic BP of 140-160 mmHg and a diastolic BP below 110 mmHg:"
+    ],
+    "Fibrinolysis if aged less than 75 years": [
+      "Administer 300 mg of clopidogrel PO.",
+      "Administer 30 mg of enoxaparin IV:"
+    ],
+    "Fibrinolysis if aged greater than or equal to 75 years": [
+      "Administer 75 mg of clopidogrel PO.",
+      "Do not administer enoxaparin IV."
+    ]
+  },
+  "3.8": {
+    "If the patient is not compromised or is mildly compromised": [],
+    "If the patient is moderately compromised or is severely compromised": [],
+    "If torsades de pointes is present or has occurred": [
+      "Administer 10 mmol (2.5 g) of magnesium IV over approximately 15 minutes and withhold amiodarone. Repeat once if episodes of torsades de pointes continue."
+    ]
+  },
+  "3.9": {
+    "If the patient is not severely compromised": ["Attempt up to two Valsalva manoeuvres."],
+    "If the patient is severely compromised": [
+      "Reconsider the diagnosis as it is rare for SVT to cause severe compromise.",
+      "Do not administer adenosine as the risk of precipitating cardiac arrest is very high.",
+      "Administer a ‘dissociative dose‘ of ketamine unless unconscious, and",
+      "Cardiovert ( ‘action list‘ ) using maximum joules in synchronised mode.",
+      "Cardiovert up to a total of three times if the rhythm fails to revert."
+    ]
+  },
+  "3.10": {
+    "If the patient is mildly compromised": [
+      "Seek clinical advice if the ventricular rate is predominantly greater than 130/minute, and transport time will exceed 90 minutes. Advice may include the administration of metoprolol or amiodarone."
+    ],
+    "If the patient is moderately compromised": [],
+    "If the patient is severely compromised": [
+      "Reconsider the diagnosis because it is very rare for atrial fibrillation to cause severe cardiovascular compromise.",
+      "Cardiovert if the ventricular rate is predominantly greater than 130/minute and the patient is not known to have chronic AF:",
+      "Seek clinical advice if the patient is known to have chronic AF. Advice may include the administration of amiodarone and/or metaraminol."
+    ]
+  },
+  "3.19": {
+    "If the patient is mildly compromised": [
+      "Seek clinical advice if the ventricular rate is predominately greater than 130/minute, and transport time will exceed 90 minutes. Advice may include the administration of metoprolol or amiodarone."
+    ],
+    "If the patient is moderately compromised": [
+      "Administer 300 mg amiodarone IV over 30 minutes if the ventricular rate is predominantly greater than 130/minute."
+    ]
+  },
+  "3.14": {
+    "If the rhythm is VF or VT": [
+      "If in VF or VT after six shocks, including shocks delivered prior to ambulance arrival, administer a second dose of amiodarone:"
+    ],
+    "If torsades de pointes is present or has occurred": [
+      "Withhold amiodarone.",
+      "Administer magnesium IV:"
+    ],
+    "If the patient is in PEA": ["Administer 0.9% sodium chloride IV:"],
+    "If patient movement is interfering with resuscitation": [
+      "Administer 1 mg/kg of ketamine IV, up to a maximum of 150 mg.",
+      "If significant movement continues, consider administering 2 mg/kg of rocuronium IV up to a maximum of 200 mg, provided an ETT has been placed, and the position confirmed using ETCO₂."
+    ]
+  },
+  "4.18": {
+    "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest": [
+      "Decompress the affected side(s) using a specific chest decompression device."
+    ],
+    "If the patient is ventilated or is peri-arrest/in cardiac arrest": []
+  },
+  "5.1": {
+    "Mild to moderate risk to safety": [
+      "Administer olanzapine provided the patient will take an oral medicine:"
+    ],
+    "Severe to immediately life-threatening risk to safety": [
+      "Call for urgent police assistance and consider leaving the scene.",
+      "Administer ketamine:"
+    ]
+  },
+  "7.3": {
+    "Initial actions": ["Move to the appropriate section below at approximately one minute."],
+    "If breathing is adequate and the heart rate is greater than or equal to 100/minute": [
+      "Do not provide ventilation."
+    ],
+    "If breathing is inadequate or the heart rate is 60-100/minute": [
+      "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen.",
+      "Continue to ventilate and add oxygen at 10 litres/minute if the heart rate fails to rise above 100/minute after two minutes."
+    ],
+    "If the heart rate is less than 60/minute": [
+      "Start CPR at a ratio of 3:1.",
+      "Gain IV access.",
+      "Administer adrenaline IV every four minutes:"
+    ]
+  },
+  "8.4": {
+    "If the patient is actively seizing": [
+      "Administer magnesium and midazolam concurrently if possible.",
+      "Administer midazolam IV:",
+      "Administer midazolam IM if IV access has not already been obtained:",
+      "Administer levetiracetam IV if the seizure continues or recurs after the above treatment:"
+    ],
+    "If the patient is no longer seizing": []
+  },
+  "8.7": {
+    "Shoulder dystocia": [
+      "Get the legs up.",
+      "Roll onto hands and knees.",
+      "Roll onto the back, get legs up and apply suprapubic pressure.",
+      "Attempt to remove the posterior shoulder."
+    ],
+    "If the baby is not appearing at the vaginal opening": [],
+    "If the baby is appearing at the vaginal opening": [
+      "Assist the patient to stand or sit.",
+      "Deliver the head using head flexion and shoulder traction."
+    ],
+    "Prolapsed umbilical cord": [],
+    "Retained placenta": ["Gain IV access.", "Monitor closely for signs of PPH."]
+  },
+  "11.1": {
+    "If the patient is in cardiac arrest": [
+      "In addition to usual treatment, prioritise the ventilation aspect of CPR and use a CPR ratio of 15:2 unless an ETT is in place.",
+      "Intubate with an ETT if ROSC is not achieved in the first few minutes.",
+      "IV drugs have a very low priority."
+    ],
+    "If the patient is not in cardiac arrest": [
+      "Assess for signs or symptoms of aspiration.",
+      "Assess for signs of injury."
+    ]
+  },
+  "11.3": {
+    "Mild to moderate hyperthermia": [
+      "Administer 0.9% sodium chloride IV if the patient has moderate hyperthermia and is not responding to initial treatment:"
+    ],
+    "Severe hyperthermia": [
+      "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport.",
+      "Continue cooling until the patient’s temperature is below 39°C or neurological symptoms resolve.",
+      "Treat seizures as per the ‘seizures’ guideline."
+    ]
+  },
+  "11.4": {
+    "Mild hypothermia": ["Encourage gentle exercise provided this is safe."],
+    "Moderate to severe hypothermia": [],
+    "Cardiac arrest": [
+      "Commence CPR if it is safe and feasible to do so, while the patient is further assessed:",
+      "If the patient has been in an avalanche, continue with treatment and CPR unless:",
+      "If the patient remains in cardiac arrest after ten minutes of resuscitation, seek clinical advice (if possible) on the appropriateness of transport to hospital with CPR en route."
+    ]
+  },
+  "12.3": {
+    "Mild bleeding": [],
+    "Moderate or severe bleeding": [],
+    "Severe bleeding that remains uncontrolled": [
+      "Place a nasal tamponade device if one is available.",
+      "Administer tranexamic acid IV:"
+    ]
+  }
+}
