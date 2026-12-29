@@ -128,4 +128,7 @@ Possible later for Pick the guideline: a best score; changing its second or thir
 - GQ-C (Claude, 29 Dec 2026): a guidelines update with a situation question nobody has checked, or
   that loses a hand-listed line, does not publish itself. The checked questions are in
   `content/situation-questions-checked.json`. Not caught: a change only in the lines under an action.
+- GQ-D (owner, 29 Dec 2026, "1b"): red flag questions keep offering another guideline's near miss as a wrong answer, such as "SpO₂ less than 88%"
+  for asthma, whose own flag is under 92%: "Leave it, because the choices are wrong by the guideline's exact words." Rejected: never offering
+  one that measures the same thing (SpO₂, temperature, level of consciousness) as the guideline's own flags.
 - T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

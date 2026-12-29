@@ -165,14 +165,6 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-Guideline quiz (found 29 Dec 2026, live):
-
-2. **Red flag questions offer near misses as wrong answers**, in 13 guidelines: "SpO₂ less than 88%" for asthma, whose own flag is under 92%;
-   "Temperature >39°C and aged less than one year" beside "> 40°C" (6.4, 6.6 to 6.8); "Abnormal GCS" beside "Altered level of consciousness" (13.9).
-   A (Claude's pick): never offer a wrong answer that measures the same thing (SpO₂, temperature, level of consciousness) as one of that guideline's
-   own red flags; the questions stay. B: leave it, as the choices are wrong by the guideline's exact words. Code: `redFlagQuestions` in
-   `src/guidelineQuizPlay.js`.
-
 Later, no answer needed yet:
 
 - A better layout for Download my data.
