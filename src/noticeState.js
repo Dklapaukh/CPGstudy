@@ -7,6 +7,7 @@
  */
 import { state } from './state.js';
 import {
+  askPermission,
   subscribeThisBrowser,
   thisBrowserSubscription,
   workingSubscription,
@@ -31,6 +32,15 @@ export const NOTICE_MESSAGES = {
   BLOCKED: 'Notifications are blocked for this app. Follow the steps below to allow them.',
   NOT_SAVED: 'That couldn’t be changed just now. Please try again later.',
 };
+/** How "Turn on" on the screen after signing in went (NT-H). */
+export const NOTICE_ANSWER = {
+  ON: 'on',
+  LATER: 'later', // allowed, but not set up yet: tried again as the app next opens
+  BLOCKED: 'blocked',
+  DISMISSED: 'dismissed',
+};
+// How long that screen waits for it to be set up before letting the person go on.
+const TURN_ON_WAIT_MS = 6000;
 // How long signing out waits for the database to forget this phone.
 const LEAVE_WAIT_MS = 1500;
 
@@ -53,11 +63,17 @@ const forgetNoticePhone = (endpoint) =>
 
 /**
  * As the app opens: a phone that allows the app's notifications gets these too, unless they were
- * turned off here. Calls `redraw` when they turn out to be on.
+ * turned off here. One that said yes with no signal is set up now (NT-H). Calls `redraw` when they turn
+ * out to be on.
  */
 export async function checkNoticePhone(redraw = () => {}) {
   if (!state.isAccount || pushUse(PUSH_USE.NOTICES) === false) return;
   const me = state.trackerKey;
+  if (pushUse(PUSH_USE.NOTICES_WAITING) && notificationPermission() === 'granted') {
+    const problem = await turnNoticesOn(wantedKinds());
+    if (!problem && state.trackerKey === me) redraw();
+    return;
+  }
   try {
     const subscription = await workingSubscription();
     if (!subscription || state.trackerKey !== me) return;
@@ -75,6 +91,7 @@ export const noticeKindsOn = () => (areNoticesOn() ? wantedKinds() : []);
 
 /** Turns on these kinds for this phone. Returns '' when it worked, otherwise the message to show. */
 async function turnNoticesOn(kinds) {
+  const me = state.trackerKey;
   try {
     const hadOne = await thisBrowserSubscription();
     const subscription = await subscribeThisBrowser();
@@ -90,15 +107,41 @@ async function turnNoticesOn(kinds) {
     console.warn('Turning notifications on failed', error);
     return NOTICE_MESSAGES.NOT_SAVED;
   }
+  if (state.trackerKey !== me) return ''; // signed out meanwhile
   setPushUse(PUSH_USE.NOTICES, true);
+  setPushUse(PUSH_USE.NOTICES_WAITING, false);
   setWantedKinds(kinds);
   noteNoticesOn(true);
   return '';
 }
 
+/**
+ * "Turn on" on the screen after signing in (NT-H): the phone's own question, then every kind. Call straight
+ * from the tap. Resolves to a NOTICE_ANSWER, soon even with no signal: a yes is kept and finished later.
+ */
+export async function answerTurnOn() {
+  const me = state.trackerKey;
+  try {
+    await askPermission();
+  } catch (error) {
+    console.warn('Asking to show notifications failed', error); // the permission says how it stands
+  }
+  const permission = notificationPermission();
+  if (permission === 'denied') return NOTICE_ANSWER.BLOCKED;
+  if (permission !== 'granted') return NOTICE_ANSWER.DISMISSED;
+  if (state.trackerKey !== me) return NOTICE_ANSWER.LATER; // signed out meanwhile
+  setPushUse(PUSH_USE.NOTICES_WAITING, true);
+  let timer;
+  const tooLong = new Promise((done) => (timer = setTimeout(done, TURN_ON_WAIT_MS, 'too long')));
+  const problem = await Promise.race([turnNoticesOn(wantedKinds()), tooLong]);
+  clearTimeout(timer);
+  return problem ? NOTICE_ANSWER.LATER : NOTICE_ANSWER.ON;
+}
+
 /** Turns them all off for this phone; the guideline reminder, if on, stays. */
 async function turnNoticesOff() {
   noteNoticesOn(false);
+  setPushUse(PUSH_USE.NOTICES_WAITING, false);
   try {
     const endpoint = await stopUsingPush(PUSH_USE.NOTICES, isReminderOnHere());
     if (endpoint) await forgetNoticePhone(endpoint);

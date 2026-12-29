@@ -9,6 +9,13 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
 - **On by themselves**, all four kinds, on a phone that already allows the app's notifications. Settings › Notifications and roster
   (`src/views/noticeView.js`) has a switch each, for that phone only (NT-D): Jobs shared with you (jobs and simulations), Debriefs
   (yours to confirm, or your mentor's), "Not mine" answers, and Verbal scenario runs (`runs`; only an app that knows them asks for it, so an older one gets none). With the last one off, the phone's row goes.
+- **Offered once** (NT-H, `src/noticeAsk.js`): in the installed app, signed in, where the phone has not been asked, a screen with "Turn on" and
+  "Not now". It comes after a sign-in, or as the app next opens for someone already signed in, only on the screen the app opens on by itself
+  (Guidelines or Activities) with nothing else asking there; otherwise it waits for a later opening. "Turn on" asks the phone straight from the
+  tap, then turns on every kind, not the reminder. The phone's Back is "Not now". Kept by account with the phone's other choices
+  (`noticesAsked` in `PUSH_USES_KEY`), through a sign-out, from the moment it shows; where that can't be kept it does not show.
+  - A yes with no signal is kept (`noticesWaiting`) and finished by `checkNoticePhone` as the app next opens.
+  - **Known:** in some browsers, Back before any tap on the screen leaves the app. That counts as "Not now" too.
 - A browser has one push subscription, shared with the guideline reminder. `src/pushUses.js` keeps what
   each account uses it for on this phone, so turning one off never ends the other.
 - `src/noticeState.js` registers the phone as the app opens, signing it up again if the app's public key has changed since (`workingSubscription`). Signing out takes it off (below).
@@ -44,7 +51,7 @@ as a locked phone may show it. Tapping it opens Skills, where the same thing is 
   encrypted for the one phone (RFC 8291), so Apple, Google and the rest can't read them. It tries a
   failing push service twice, gives up after 5 seconds, sends to 20 phones side by side, and forgets phones that have gone. It sends only to known push services (SEC-H). Uses the reminder's `VAPID_PRIVATE_KEY`; the preview has its own pair (`docs/supabase.md`).
 
-Tests: `tests/notices.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
+Tests: `tests/notices.test.js`, `tests/noticeAsk.test.js`, `tests/noticeAskOpening.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.test.js`, `npm run check:schema`.
 
 ## Decisions
 
@@ -63,3 +70,7 @@ Tests: `tests/notices.test.js`, `tests/signOutPush.test.js`, `tests/jobNotices.t
 - NT-G (owner, 27 Dec 2026; feature 55): "the option to accept it from notifications without opening the app the way I can mark messages as
   read". For jobs they are down as supervising, from four options: "Say so on the notification" (not the same words for every job, a button only on
   jobs they didn't supervise, or always checking supervised jobs). Claude: it reaches the log when the app next opens, as only the app is signed in; debriefs have no button.
+- NT-H (owner, 29 Dec 2026): "Can we make notifications default to on?" A phone allows them only after a tap and its own question, so from
+  three options: "Once, just after signing in on the installed app. A short screen says what they're for, with 'Turn on' and 'Not now'"; people
+  who already use the app but haven't turned them on are asked once too. Claude: the look of the Get the app screens; not over a link, a
+  tapped notification, a round, a form or the last name card; blocked or closed without an answer, it says once where in Settings to change it.

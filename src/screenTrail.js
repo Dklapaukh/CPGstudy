@@ -110,10 +110,14 @@ export async function goBackTo(address, isExact = false) {
   else replacePage(url.href);
 }
 
-/** Forgets the open layers, when the screen under them has gone (a sign-in, a sign-out). */
-export const forgetLayers = () => {
+/**
+ * Forgets the open layers, when the screen under them has gone (a sign-in, a sign-out). The step they leave
+ * is a screen's from now on, or Back would not close the next layer opened over it (NT-H).
+ */
+export function forgetLayers() {
   layers.length = 0;
-};
+  if (history.state?.layer) history.replaceState({ ...history.state, layer: 0 }, '');
+}
 
 /** Opens a layer over the screen: Back then calls `onBack`, which must put it away. */
 export function openLayer(name, onBack) {

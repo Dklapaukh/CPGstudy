@@ -134,7 +134,8 @@ function guideHtml({ device, signedIn }) {
 
 /* ---------- Android and computers ---------- */
 
-const TICK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"
+/** A tick, for a list of what the person gets. */
+export const TICK = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none"
   stroke="currentColor" stroke-width="2.6"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>`;
 const REASONS = ['Opens from its own icon, full screen', 'Works with no signal', 'Updates itself'];
 

@@ -2,7 +2,8 @@
  * What this phone's one push subscription is used for (features 33 and 41): the Guideline of the
  * day reminder, the notifications about jobs and debriefs, or both. A browser has a single
  * subscription, so turning one use off must not end the other's. Kept on this phone by account:
- * { reminder, notices }, each true, false, or missing when never said, and noticeKinds, which
+ * { reminder, notices }, each true, false, or missing when never said, noticesWaiting and noticesAsked
+ * (NT-H), and noticeKinds, which
  * notifications it wants (NT-D; missing means all), with noticeKindsAsked, those there were to choose from.
  * Depends on state.js, phoneStorage.js, pushSetup.js and constants.js.
  */
@@ -11,7 +12,12 @@ import { keepOnPhone, keptObject } from './phoneStorage.js';
 import { thisBrowserSubscription, unsubscribeThisBrowser } from './pushSetup.js';
 import { PUSH_USES_KEY } from './constants.js';
 
-export const PUSH_USE = { REMINDER: 'reminder', NOTICES: 'notices' };
+export const PUSH_USE = {
+  REMINDER: 'reminder',
+  NOTICES: 'notices',
+  // "Turn on" was tapped and the phone allowed it, but it could not be set up yet (NT-H).
+  NOTICES_WAITING: 'noticesWaiting',
+};
 const KINDS = 'noticeKinds';
 const KINDS_ASKED = 'noticeKindsAsked';
 
@@ -53,6 +59,26 @@ export function setPushUse(use, value) {
   const all = keptObject(PUSH_USES_KEY);
   all[state.trackerKey] = { ...all[state.trackerKey], [use]: value };
   keepOnPhone(PUSH_USES_KEY, JSON.stringify(all));
+}
+
+const ASKED = 'noticesAsked';
+
+/** True when this phone has shown this account the screen offering notifications (NT-H). */
+export const isNoticeAskDone = () => pushUse(ASKED) === true;
+
+/**
+ * Notes that the screen has been shown. Returns whether the phone kept that: when it can't, the screen
+ * is not shown, or it would come back at every opening. So no full phone warning is needed.
+ */
+export function noteNoticeAsk() {
+  const all = keptObject(PUSH_USES_KEY);
+  all[state.trackerKey] = { ...all[state.trackerKey], [ASKED]: true };
+  try {
+    localStorage.setItem(PUSH_USES_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false; // storage full or blocked
+  }
 }
 
 let noticesOn = { account: '', isOn: false };

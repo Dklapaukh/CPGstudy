@@ -88,12 +88,18 @@ export const openedFromHomeScreen = () =>
   navigator.standalone === true;
 
 /**
+ * The phone's own question about notifications; resolves to the permission it leaves. iPhones show it only
+ * when this is called straight from a tap, with nothing waited for first.
+ */
+export const askPermission = () => window.Notification.requestPermission();
+
+/**
  * Asks to show notifications and subscribes this browser to push. Returns the subscription as
  * { endpoint, keys }, or null when the person said no or the browser cannot.
  */
 export async function subscribeThisBrowser() {
   if (!pushSupported()) return null;
-  const permission = await window.Notification.requestPermission();
+  const permission = await askPermission();
   if (permission !== 'granted') return null;
   const registration = await navigator.serviceWorker.register(SERVICE_WORKER_FILE);
   await navigator.serviceWorker.ready;
