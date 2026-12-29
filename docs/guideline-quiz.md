@@ -37,7 +37,7 @@
   offered, shuffled, with boxes to tick, then Check. One mark for exactly the right ticks; after Check each
   is marked right, "Missed:" or "Not this one:", as in the Medicine test (`src/tickAll.js`,
   `src/views/tickOptions.js`). The same format with one right answer, several or all, so it gives nothing
-  away. 132 are asked: 82 have one right answer, 50 several (28 of those, all).
+  away. 127 are asked: 81 have one right answer, 46 several (24 of those, all).
 - Which situations are right (`src/situationAnswers.js`). By rule: the one it is listed under; one that
   gives the same treatment (GQ-A's test of telling words and medicines, its numbers and routes in the other
   line, "Do not" or "Withhold" on both or neither, and "if … is ineffective" not counted); one that takes it in
@@ -45,12 +45,12 @@
   of them when it comes after an unindented line that ends the situations ("Following chest decompression").
   The list checked by hand (`content/shared-situation-actions.js`) comes before the rules: the right situations
   with the guideline's words that decide them, or why the action is left out.
-- Left out: 67 marked `judgement` (the guideline does not say outright whether another situation is right too)
-  and 11 that are `not a question` (only a condition, or only pointing elsewhere: 8 on the list, 3 by rule).
+- Left out: 69 marked `judgement` (the guideline does not say outright whether another situation is right too)
+  and 14 that are `not a question` (only a condition or a heading, or only pointing elsewhere: 11 on the list, 3 by rule).
 - **Bringing one back:** in `content/shared-situation-actions.js` take out its `leftOut: 'judgement'` line, set its `situations`
   to the right ones and, if the guideline has them, add the `words` that decide it; run
   `node scripts/situationChecks.js --record`. Its question comes back with its old id. Correct the counts above and the tests that name it.
-- When a guideline update changes any situation or action, or a right answer, it waits for the owner (GQ-C,
+- When an update changes anything in one of these guidelines but its version history, it waits for the owner (GQ-C,
   `content-updates.md`). An editor can change the action's words, the right situations and the wrong ones, or leave the question
   out; an edit from when there was one answer still works (`currentEdit` in `src/questionEdits.js`).
 - Check, Next and End are in the bar at the foot (NV-X, `navigation.md`), which says "Right" or "Not quite"; a wrong choice has "The answer

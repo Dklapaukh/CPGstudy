@@ -72,13 +72,25 @@ export const sharedSituationActions = [
   {
     guideline: '2.3',
     line: 'Immediate intervention is not required.',
+    leftOut: 'judgement',
     situations: [
       'If the patient is conscious and ventilation is adequate',
       'If the patient is unconscious and ventilation is adequate',
     ],
-    words:
-      'A patient that has adequate ventilation and/or is coughing does not require immediate intervention.',
-    why: 'Adequate ventilation needs no immediate intervention, conscious or not.',
+    why: 'Listed only under conscious. Additional information says adequate ventilation and/or coughing needs no immediate intervention, conscious or not.',
+  },
+  {
+    guideline: '2.7',
+    line: 'Administer prednisolone syrup PO. See the paediatric drug dose tables for dosages.',
+    leftOut: 'judgement',
+    situations: ['Mild respiratory distress', 'Moderate to severe respiratory distress'],
+    why: 'Moderate to severe croup: only if the patient can swallow, and the line does not say so.',
+  },
+  {
+    guideline: '2.7',
+    line: 'Administer prednisolone syrup PO if the patient can swallow. See the paediatric drug dose tables for dosages.',
+    situations: ['Mild respiratory distress', 'Moderate to severe respiratory distress'],
+    why: 'Mild: prednisolone syrup PO too, with no condition.',
   },
   {
     guideline: '2.8',
@@ -124,9 +136,8 @@ export const sharedSituationActions = [
   {
     guideline: '2.9',
     line: 'Consider administration of paracetamol if temperature is >39°C and causing discomfort.',
-    leftOut: 'judgement',
-    situations: ['Mild to moderate bronchiolitis', 'Severe bronchiolitis'],
-    why: 'Depends on temperature and discomfort, not on severity.',
+    situations: ['Mild to moderate bronchiolitis'],
+    why: 'Owner, 29 Dec 2026: mild to moderate only; a child with severe bronchiolitis can’t swallow it.',
   },
   {
     guideline: '2.9',
@@ -138,9 +149,9 @@ export const sharedSituationActions = [
   {
     guideline: '2.9',
     line: 'Administer oxygen if required to maintain an SpO₂ of >92%. This will usually only require 0.5-1 litres/minute via nasal prongs.',
+    leftOut: 'judgement',
     situations: ['Mild to moderate bronchiolitis', 'Severe bronchiolitis'],
-    words: 'Initial 90-92% (room air), corrected with low flow oxygen',
-    why: 'The severity table corrects moderate bronchiolitis with low flow oxygen.',
+    why: 'Listed only under severe. The severity table corrects moderate bronchiolitis with low flow oxygen, but does not say to give it.',
   },
   {
     guideline: '2.9',
@@ -148,6 +159,12 @@ export const sharedSituationActions = [
     leftOut: 'judgement',
     situations: ['Mild to moderate bronchiolitis', 'Severe bronchiolitis'],
     why: 'Additional information gives a trial of salbutamol over 12 months without naming a severity.',
+  },
+  {
+    guideline: '3.4',
+    line: 'If the systolic BP is greater than 180 mmHg or the diastolic BP is greater than 110 mmHg, commence the following treatment to maintain a systolic BP of 140-160 mmHg and a diastolic BP below 110 mmHg:',
+    leftOut: 'not a question',
+    why: 'Only a condition or a heading: what to do, or when, is in the lines under it.',
   },
   {
     guideline: '3.4',
@@ -239,9 +256,8 @@ export const sharedSituationActions = [
   {
     guideline: '3.14',
     line: 'Defibrillate using single shocks every two minutes.',
-    leftOut: 'judgement',
     situations: ['If the rhythm is VF or VT', 'If torsades de pointes is present or has occurred'],
-    why: 'Torsades de pointes is a VT, and its section changes only the medicines.',
+    why: 'Owner, 29 Dec 2026: torsades de pointes is a VT, and its section changes only the medicines.',
   },
   {
     guideline: '3.14',
@@ -280,6 +296,12 @@ export const sharedSituationActions = [
     line: 'This may be repeated once if required.',
     leftOut: 'not a question',
     why: 'Says nothing on its own: “this” is the medicine in the line above.',
+  },
+  {
+    guideline: '4.18',
+    line: 'Consider placing an endotracheal tube (ETT) in the thoracostomy wound to maintain patency if:',
+    leftOut: 'not a question',
+    why: 'Only a condition or a heading: what to do, or when, is in the lines under it.',
   },
   {
     guideline: '4.18',
@@ -386,14 +408,14 @@ export const sharedSituationActions = [
   {
     guideline: '7.3',
     line: 'Always clarify who is the team leader. If a lead maternity carer (LMC) is present, they are usually the team leader and are directing the treatment unless this responsibility is formally handed over to ambulance personnel.',
+    leftOut: 'judgement',
     situations: [
       'Initial actions',
       'If breathing is adequate and the heart rate is greater than or equal to 100/minute',
       'If breathing is inadequate or the heart rate is 60-100/minute',
       'If the heart rate is less than 60/minute',
     ],
-    words: 'Always clarify who is the team leader.',
-    why: '“Always”: for every newborn, whatever the heart rate.',
+    why: 'Listed only under the first actions, but it says “Always”.',
   },
   {
     guideline: '7.3',
@@ -473,12 +495,8 @@ export const sharedSituationActions = [
   {
     guideline: '7.3',
     line: 'Place an SGA.',
-    leftOut: 'judgement',
-    situations: [
-      'If breathing is inadequate or the heart rate is 60-100/minute',
-      'If the heart rate is less than 60/minute',
-    ],
-    why: 'Additional information: an SGA is preferred whenever the baby is ventilated this way.',
+    situations: ['If the heart rate is less than 60/minute'],
+    why: 'Owner, 29 Dec 2026: as listed; an SGA is not used for a heart rate of 60-100.',
   },
   {
     guideline: '7.3',
@@ -607,6 +625,13 @@ export const sharedSituationActions = [
   },
   {
     guideline: '11.1',
+    line: 'Assess for signs of injury.',
+    leftOut: 'judgement',
+    situations: ['If the patient is in cardiac arrest', 'If the patient is not in cardiac arrest'],
+    why: 'Listed only under not in cardiac arrest, like the hypothermia line beside it, which is arguable too.',
+  },
+  {
+    guideline: '11.1',
     line: 'Assess for signs or symptoms of hypothermia.',
     leftOut: 'judgement',
     situations: ['If the patient is in cardiac arrest', 'If the patient is not in cardiac arrest'],
@@ -645,6 +670,12 @@ export const sharedSituationActions = [
     leftOut: 'judgement',
     situations: ['Mild to moderate hyperthermia', 'Severe hyperthermia'],
     why: 'Mild to moderate hyperthermia: every 15-30 minutes, which includes 15.',
+  },
+  {
+    guideline: '11.4',
+    line: 'If the patient has been in an avalanche, continue with treatment and CPR unless:',
+    leftOut: 'not a question',
+    why: 'Only a condition or a heading: what to do, or when, is in the lines under it.',
   },
   {
     guideline: '11.4',

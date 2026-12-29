@@ -437,6 +437,9 @@ const PER_PLAY = {
   'red-flag': RED_FLAG_QUESTIONS_PER_PLAY,
   'move-to': MOVE_TO_QUESTIONS_PER_PLAY,
 };
+/** An action without the ", and" that joins it to the next one in the guideline. */
+const withoutJoin = (line) => line.replace(/,? and$/, '');
+
 /**
  * A situation question as a tick step: every situation of the guideline, shuffled, or null when
  * an editor's change leaves nothing right or fewer than two to choose from.
@@ -449,7 +452,7 @@ function tickStep(question, quizzed, random) {
     kind: 'tick',
     type: 'situation',
     prompt: PROMPTS.situation(),
-    line: question.line,
+    line: withoutJoin(question.line),
     choices,
     rightIndexes: choices.flatMap((choice, i) => (question.answers.includes(choice) ? [i] : [])),
     page: pageOf('situation', question, quizzed),

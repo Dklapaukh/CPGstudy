@@ -1,5 +1,6 @@
 {
   "2.1": {
+    "text": "442c4ab5",
     "situations": {
       "Mild to moderate asthma": "93f22996",
       "Severe asthma": "0ca45a35",
@@ -52,6 +53,7 @@
     }
   },
   "2.2": {
+    "text": "608cf7b3",
     "situations": {
       "Mild to moderate COPD": "5b327166",
       "Severe COPD": "c683e561",
@@ -99,16 +101,14 @@
     }
   },
   "2.3": {
+    "text": "013fd5db",
     "situations": {
       "If the patient is conscious and ventilation is adequate": "3d99779b",
       "If the patient is conscious and ventilation is inadequate": "50a1eb1c",
       "If the patient is unconscious and ventilation is adequate": "e7a9aa30"
     },
     "actions": {
-      "Immediate intervention is not required.": [
-        "If the patient is conscious and ventilation is adequate",
-        "If the patient is unconscious and ventilation is adequate"
-      ],
+      "Immediate intervention is not required.": "judgement",
       "Be prepared to intervene if deterioration occurs.": [
         "If the patient is conscious and ventilation is adequate",
         "If the patient is unconscious and ventilation is adequate"
@@ -128,15 +128,13 @@
     }
   },
   "2.7": {
+    "text": "bfb4d3fc",
     "situations": {
       "Mild respiratory distress": "215d6d20",
       "Moderate to severe respiratory distress": "ee72d3d2"
     },
     "actions": {
-      "Administer prednisolone syrup PO. See the paediatric drug dose tables for dosages.": [
-        "Mild respiratory distress",
-        "Moderate to severe respiratory distress"
-      ],
+      "Administer prednisolone syrup PO. See the paediatric drug dose tables for dosages.": "judgement",
       "Consider the likelihood that transport may not be required.": ["Mild respiratory distress"],
       "Administer 5 mg of nebulised adrenaline.": ["Moderate to severe respiratory distress"],
       "Repeat nebulised adrenaline as required every ten minutes.": [
@@ -149,6 +147,7 @@
     }
   },
   "2.8": {
+    "text": "7f493eeb",
     "situations": {
       "If the airway is patent": "d16e017a",
       "If the airway is not patent": "d8a896b1"
@@ -175,18 +174,18 @@
     }
   },
   "2.9": {
+    "text": "fdc7e12d",
     "situations": {
       "Mild to moderate bronchiolitis": "08c13887",
       "Severe bronchiolitis": "6198cccb"
     },
     "actions": {
       "Consider administering 0.9% sodium chloride nasal drops if nasal congestion is present.": "judgement",
-      "Consider administration of paracetamol if temperature is >39°C and causing discomfort.": "judgement",
-      "Encourage small and frequent feeds.": "judgement",
-      "Administer oxygen if required to maintain an SpO₂ of >92%. This will usually only require 0.5-1 litres/minute via nasal prongs.": [
-        "Mild to moderate bronchiolitis",
-        "Severe bronchiolitis"
+      "Consider administration of paracetamol if temperature is >39°C and causing discomfort.": [
+        "Mild to moderate bronchiolitis"
       ],
+      "Encourage small and frequent feeds.": "judgement",
+      "Administer oxygen if required to maintain an SpO₂ of >92%. This will usually only require 0.5-1 litres/minute via nasal prongs.": "judgement",
       "Administer salbutamol if the patient is aged greater than 12 months:": "judgement",
       "If respiratory arrest appears imminent, consider assisting ventilation with a manual ventilation bag and mask with PEEP.": [
         "Severe bronchiolitis"
@@ -194,6 +193,7 @@
     }
   },
   "3.4": {
+    "text": "ab210d85",
     "situations": {
       "Controlling hypertension": "6337995e",
       "Fibrinolysis if aged less than 75 years": "8f8ed5e5",
@@ -201,9 +201,7 @@
     },
     "actions": {
       "Ensure an opiate has been administered IV, and be generous with dosing.": "judgement",
-      "If the systolic BP is greater than 180 mmHg or the diastolic BP is greater than 110 mmHg, commence the following treatment to maintain a systolic BP of 140-160 mmHg and a diastolic BP below 110 mmHg:": [
-        "Controlling hypertension"
-      ],
+      "If the systolic BP is greater than 180 mmHg or the diastolic BP is greater than 110 mmHg, commence the following treatment to maintain a systolic BP of 140-160 mmHg and a diastolic BP below 110 mmHg:": "not a question",
       "Administer tenecteplase IV as per the dosing table below.": [
         "Fibrinolysis if aged less than 75 years",
         "Fibrinolysis if aged greater than or equal to 75 years"
@@ -221,6 +219,7 @@
     }
   },
   "3.8": {
+    "text": "9f2c8536",
     "situations": {
       "If the patient is not compromised or is mildly compromised": "67953bd4",
       "If the patient is moderately compromised or is severely compromised": "d8672ce2",
@@ -249,6 +248,7 @@
     }
   },
   "3.9": {
+    "text": "47cf13bb",
     "situations": {
       "If the patient is not severely compromised": "64a8442b",
       "If the patient is severely compromised": "d507bca5"
@@ -274,6 +274,7 @@
     }
   },
   "3.10": {
+    "text": "b9c5f1e9",
     "situations": {
       "If the patient is mildly compromised": "0eec6a6b",
       "If the patient is moderately compromised": "db856a6b",
@@ -301,6 +302,7 @@
     }
   },
   "3.19": {
+    "text": "ad45b844",
     "situations": {
       "If the patient is mildly compromised": "4c2165c2",
       "If the patient is moderately compromised": "928b48e6"
@@ -320,6 +322,7 @@
     }
   },
   "3.14": {
+    "text": "280a723a",
     "situations": {
       "If the rhythm is VF or VT": "7d42bbd6",
       "If torsades de pointes is present or has occurred": "2dddac4d",
@@ -327,7 +330,10 @@
       "If patient movement is interfering with resuscitation": "72a759d4"
     },
     "actions": {
-      "Defibrillate using single shocks every two minutes.": "judgement",
+      "Defibrillate using single shocks every two minutes.": [
+        "If the rhythm is VF or VT",
+        "If torsades de pointes is present or has occurred"
+      ],
       "Immediately recommence chest compressions after each shock.": "judgement",
       "If in VF or VT after three shocks, including shocks delivered prior to ambulance arrival:": "not a question",
       "If in VF or VT after six shocks, including shocks delivered prior to ambulance arrival, administer a second dose of amiodarone:": [
@@ -348,6 +354,7 @@
     }
   },
   "4.18": {
+    "text": "a9e7dcab",
     "situations": {
       "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest": "b0be2433",
       "If the patient is ventilated or is peri-arrest/in cardiac arrest": "f22dddf2"
@@ -374,13 +381,11 @@
         "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest",
         "If the patient is ventilated or is peri-arrest/in cardiac arrest"
       ],
-      "Consider placing an endotracheal tube (ETT) in the thoracostomy wound to maintain patency if:": [
-        "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest",
-        "If the patient is ventilated or is peri-arrest/in cardiac arrest"
-      ]
+      "Consider placing an endotracheal tube (ETT) in the thoracostomy wound to maintain patency if:": "not a question"
     }
   },
   "5.1": {
+    "text": "9e451875",
     "situations": {
       "Mild to moderate risk to safety": "91dca267",
       "Severe to immediately life-threatening risk to safety": "6dd469f5"
@@ -409,6 +414,7 @@
     }
   },
   "7.3": {
+    "text": "b6422ecb",
     "situations": {
       "Initial actions": "da35981e",
       "If breathing is adequate and the heart rate is greater than or equal to 100/minute": "00b67f7e",
@@ -416,12 +422,7 @@
       "If the heart rate is less than 60/minute": "4c2f2eed"
     },
     "actions": {
-      "Always clarify who is the team leader. If a lead maternity carer (LMC) is present, they are usually the team leader and are directing the treatment unless this responsibility is formally handed over to ambulance personnel.": [
-        "Initial actions",
-        "If breathing is adequate and the heart rate is greater than or equal to 100/minute",
-        "If breathing is inadequate or the heart rate is 60-100/minute",
-        "If the heart rate is less than 60/minute"
-      ],
+      "Always clarify who is the team leader. If a lead maternity carer (LMC) is present, they are usually the team leader and are directing the treatment unless this responsibility is formally handed over to ambulance personnel.": "judgement",
       "Place the baby skin to skin with the mother.": "judgement",
       "Provide external stimulation while drying the baby.": "judgement",
       "Maximise the external temperature and place a hat on the baby if possible.": "judgement",
@@ -448,7 +449,7 @@
       "Clamp and cut the cord immediately if this is required to enable CPR.": "judgement",
       "Start CPR at a ratio of 3:1.": ["If the heart rate is less than 60/minute"],
       "Focus on ventilation with PEEP set to 5 cmH₂O and added oxygen at 10 litres/minute.": "judgement",
-      "Place an SGA.": "judgement",
+      "Place an SGA.": ["If the heart rate is less than 60/minute"],
       "Consider placing an ETT.": "judgement",
       "Gain IV access.": ["If the heart rate is less than 60/minute"],
       "Administer adrenaline IV every four minutes:": ["If the heart rate is less than 60/minute"],
@@ -464,6 +465,7 @@
     }
   },
   "8.4": {
+    "text": "152cb217",
     "situations": {
       "If the patient is actively seizing": "f4d375d4",
       "If the patient is no longer seizing": "c35ad817"
@@ -500,6 +502,7 @@
     }
   },
   "8.7": {
+    "text": "94544988",
     "situations": {
       "Shoulder dystocia": "4fab42dd",
       "If the baby is not appearing at the vaginal opening": "f672bfa0",
@@ -558,6 +561,7 @@
     }
   },
   "11.1": {
+    "text": "de57a0e1",
     "situations": {
       "If the patient is in cardiac arrest": "9a72327c",
       "If the patient is not in cardiac arrest": "21ddbcef"
@@ -571,11 +575,12 @@
       ],
       "IV drugs have a very low priority.": ["If the patient is in cardiac arrest"],
       "Assess for signs or symptoms of aspiration.": ["If the patient is not in cardiac arrest"],
-      "Assess for signs of injury.": ["If the patient is not in cardiac arrest"],
+      "Assess for signs of injury.": "judgement",
       "Assess for signs or symptoms of hypothermia.": "judgement"
     }
   },
   "11.3": {
+    "text": "a821780e",
     "situations": {
       "Mild to moderate hyperthermia": "18cf5a01",
       "Severe hyperthermia": "53d8824d"
@@ -604,6 +609,7 @@
     }
   },
   "11.4": {
+    "text": "3403a3b9",
     "situations": {
       "Mild hypothermia": "8d7cc4bd",
       "Moderate to severe hypothermia": "29f663fb",
@@ -626,15 +632,14 @@
       "Commence CPR if it is safe and feasible to do so, while the patient is further assessed:": [
         "Cardiac arrest"
       ],
-      "If the patient has been in an avalanche, continue with treatment and CPR unless:": [
-        "Cardiac arrest"
-      ],
+      "If the patient has been in an avalanche, continue with treatment and CPR unless:": "not a question",
       "If the patient remains in cardiac arrest after ten minutes of resuscitation, seek clinical advice (if possible) on the appropriateness of transport to hospital with CPR en route.": [
         "Cardiac arrest"
       ]
     }
   },
   "12.3": {
+    "text": "d1496ee2",
     "situations": {
       "Mild bleeding": "97d7474e",
       "Moderate or severe bleeding": "f6f75c09",

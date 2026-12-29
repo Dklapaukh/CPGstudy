@@ -265,7 +265,7 @@ test('updateHolds: every change to the situations has words of its own', () => {
       unchecked: [{ guideline: '2.1', change, situation: 'Severe', line: 'Sit up' }],
       lost: [],
     });
-    assert.match(hold, /2\.1: .*“(Severe|Sit up)”/, change);
+    assert.match(hold, /2\.1: .*(“(Severe|Sit up)”|outside its situations)/, change);
   });
 });
 

@@ -259,3 +259,12 @@ test('every quiz still plays, and a situation question offers all the situations
       });
   });
 });
+
+test('croup’s prednisolone is asked about only with its condition (GQ-E)', () => {
+  const lines = situationQuestions('2.7').map(({ line }) => line);
+  assert.equal(
+    lines.filter((line) => /prednisolone syrup PO if the patient can/.test(line)).length,
+    1,
+  );
+  assert.equal(lines.filter((line) => /prednisolone syrup PO\./.test(line)).length, 0);
+});

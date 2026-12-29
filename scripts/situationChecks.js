@@ -4,12 +4,13 @@
  * An update with anything to check waits for the owner (updateHolds in contentUpdate.js).
  * content/situation-questions-checked.json holds what was checked, by guideline number:
  *   situations  each situation offered as a choice, with a fingerprint of everything under it
+ *   text        a fingerprint of the guideline but its version history: a line elsewhere in it can decide an answer
  *   actions     each action, with the situations it is right for, or why it is not asked about
  * Usage: node scripts/situationChecks.js            says what is not checked yet
  *        node scripts/situationChecks.js --record   after checking: records today's answers
  * Used by scripts/pdf-merge-decision.js. Depends on src/guidelineQuizPlay.js,
  * src/guidelineQuizRounds.js, src/guidelineLine.js, src/quizDoses.js, src/situationAnswers.js,
- * src/updates.js, content/ and prettier (--record only).
+ * src/updates.js, scripts/changedNumbers.js, content/ and prettier (--record only).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -21,6 +22,7 @@ import { pageTexts } from '../src/guidelineLine.js';
 import { blockText, isTextBlock } from '../src/quizDoses.js';
 import { isListedAction, situationAnswers } from '../src/situationAnswers.js';
 import { fingerprintText } from '../src/updates.js';
+import { withoutVersionHistory } from './changedNumbers.js';
 
 const CHECKED_PATH = new URL('../content/situation-questions-checked.json', import.meta.url);
 /** What an update can change (situationHolds in contentUpdate.js says it in words). */
@@ -31,19 +33,19 @@ export const CHANGE = {
   NEW_ACTION: 'new action',
   GONE_ACTION: 'gone action',
   ANSWERS: 'other answers',
+  CHANGED_TEXT: 'changed text',
 };
 
 const titledRounds = (quizzed) => quizzed.rounds.filter(({ title }) => title);
 
-/** A fingerprint of a situation's actions and every line under them, without their markup. */
-const roundFingerprint = (round) =>
+/** A fingerprint of a guideline's lines and tables, without their markup. */
+const fingerprint = (blocks) =>
   fingerprintText(
     JSON.stringify(
-      round.actions.flatMap(({ blocks }) =>
-        blocks.map((block) => (isTextBlock(block) ? [blockText(block), block[2]] : block)),
-      ),
+      blocks.map((block) => (isTextBlock(block) ? [blockText(block), block[2]] : block)),
     ),
   );
+const roundFingerprint = (round) => fingerprint(round.actions.flatMap(({ blocks }) => blocks));
 
 /** Today's situations and answers, in the layout of the checked file. */
 export function todaysAnswers(context, listed = sharedSituationActions) {
@@ -53,6 +55,7 @@ export function todaysAnswers(context, listed = sharedSituationActions) {
     if (rounds.length < 2) continue;
     const answers = situationAnswers(quizzed, rounds, context.medicineNames, listed);
     today[quizzed.number] = {
+      text: fingerprint(withoutVersionHistory(quizzed.guideline.b)),
       situations: Object.fromEntries(rounds.map((round) => [round.title, roundFingerprint(round)])),
       actions: Object.fromEntries(
         [...answers].map(([{ text }, { titles, leftOut }]) => [text, leftOut || titles]),
@@ -62,7 +65,10 @@ export function todaysAnswers(context, listed = sharedSituationActions) {
   return today;
 }
 
-/** What differs in one guideline, as [{ guideline, change, situation or line }]. */
+/**
+ * What differs in one guideline, as [{ guideline, change, situation or line }]. A change outside
+ * the situations is named only when there is no other.
+ */
 function changesIn(guideline, now, was) {
   const changed = (change, field, names) =>
     names.map((name) => ({ guideline, change, [field]: name }));
@@ -77,7 +83,7 @@ function changesIn(guideline, now, was) {
     const wasLine = sameLine(wasLines, line);
     return wasLine && String(was.actions[wasLine]) !== String(now.actions[line]);
   };
-  return [
+  const changes = [
     ...changed(
       CHANGE.NEW_SITUATION,
       'situation',
@@ -105,6 +111,8 @@ function changesIn(guideline, now, was) {
     ),
     ...changed(CHANGE.ANSWERS, 'line', lines.filter(hasOtherAnswers)),
   ];
+  const isOnlyElsewhere = changes.length === 0 && now.text !== was.text;
+  return isOnlyElsewhere ? [{ guideline, change: CHANGE.CHANGED_TEXT }] : changes;
 }
 
 /**

@@ -1,7 +1,7 @@
 /*
  * Whether any dose or number of a guideline changed between two versions (F16), so that a PDF
  * update with one waits for the owner instead of publishing itself. Pure.
- * Used by scripts/contentUpdate.js. Depends on src/quizDoses.js.
+ * Used by scripts/contentUpdate.js and scripts/situationChecks.js. Depends on src/quizDoses.js.
  */
 import { blockText } from '../src/quizDoses.js';
 
@@ -16,7 +16,7 @@ const NUMBER_PATTERN = new RegExp(
 );
 
 /** The blocks before the version history, whose dates and versions change with every update. */
-function withoutVersionHistory(blocks) {
+export function withoutVersionHistory(blocks) {
   const start = blocks.findIndex((block) => VERSION_HISTORY_PATTERN.test(blockText(block)));
   return start < 0 ? blocks : blocks.slice(0, start);
 }

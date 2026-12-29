@@ -276,6 +276,7 @@ const SITUATION_CHANGES = {
   'new action': ({ line }) => `a new or reworded action, ${quoted(line)}`,
   'gone action': ({ line }) => `no longer there, ${quoted(line)}`,
   'other answers': ({ line }) => `the app now works out other right answers for ${quoted(line)}`,
+  'changed text': () => 'something outside its situations changed',
 };
 
 /**

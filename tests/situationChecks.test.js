@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { guidelineData } from '../content/guidelines.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
-import { BLOCK } from '../src/constants.js';
 import { playContext } from '../src/guidelineQuizPlay.js';
+import { isTextBlock } from '../src/quizDoses.js';
 import {
   CHANGE,
   lostLines,
@@ -21,9 +21,8 @@ function contextAfter(number, changeLine) {
     ...section,
     items: section.items.map((item) => {
       if (item.n !== number) return item;
-      const isText = (block) => block[0] === BLOCK.BULLET || block[0] === BLOCK.HEADING;
       const changed = (block) => [block[0], changeLine(block[1]), ...block.slice(2)];
-      return { ...item, b: item.b.map((block) => (isText(block) ? changed(block) : block)) };
+      return { ...item, b: item.b.map((block) => (isTextBlock(block) ? changed(block) : block)) };
     }),
   }));
   return playContext(sections, {});
@@ -60,6 +59,29 @@ test('a change in the lines under an action waits, though no action changed', ()
       text.replace('100 mg of hydrocortisone', '200 mg of hydrocortisone'),
     ),
     [{ guideline: '2.2', change: CHANGE.CHANGED_SITUATION, situation: 'Severe COPD' }],
+  );
+});
+
+test('a change outside the situations waits: a line there can decide an answer', () => {
+  const change = CHANGE.CHANGED_TEXT;
+  assert.deepEqual(
+    toCheckAfter('4.18', (text) =>
+      text.replace('Following chest decompression', 'Following finger thoracostomy'),
+    ),
+    [{ guideline: '4.18', change }],
+  );
+  assert.deepEqual(
+    toCheckAfter('2.1', (text) =>
+      text.replace('Adrenaline IM is reserved for', 'Adrenaline IM is only ever for'),
+    ),
+    [{ guideline: '2.1', change }],
+  );
+});
+
+test('a new version history entry alone does not wait', () => {
+  assert.deepEqual(
+    toCheckAfter('2.1', (text) => text.replace('Multiple changes', 'Wording')),
+    [],
   );
 });
 
@@ -109,7 +131,7 @@ test('a line left out by hand is lost when an update rewords it a lot, not a lit
 test('what today’s content still needs checked is named', (t) => {
   const { unchecked, lost } = situationsToCheck();
   unchecked.forEach(({ guideline, change, situation, line }) =>
-    t.diagnostic(`Not checked: ${guideline}, ${change}: ${situation || line}`),
+    t.diagnostic(`Not checked: ${guideline}, ${change}: ${situation || line || ''}`),
   );
   lost.forEach(({ guideline, line }) => t.diagnostic(`No longer in ${guideline}: ${line}`));
 });
