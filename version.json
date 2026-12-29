@@ -263,6 +263,8 @@
     "icons/skills/picc.png",
     "src/views/demoBanner.js",
     "icons/skills/opa.png",
-    "icons/skills/npa.png"
+    "icons/skills/npa.png",
+    "src/situationAnswers.js",
+    "content/shared-situation-actions.js"
   ]
 }

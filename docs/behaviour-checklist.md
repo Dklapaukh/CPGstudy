@@ -109,6 +109,8 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   new-medicines setting (Quiz settings) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
+- Guideline quiz: a "Which situation is this action for?" question has one right answer: asthma never asks about magnesium or steroids; COPD
+  still asks "Do not administer midazolam" (GQ-B).
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging
   by the grip on a phone (by hand); a perfect play scores 100% and saves `quiz-order-<id>`; the
   picker shows the best score, a new play shows best and most recent, the list row the most
