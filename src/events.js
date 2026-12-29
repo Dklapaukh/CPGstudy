@@ -189,6 +189,7 @@ import { askFirst } from './askFirst.js';
 import { stoppedForNhi } from './nhiBlock.js';
 import { tickPhone } from './phoneTick.js';
 import { getTheAppClicks, offerAccount } from './getTheApp.js';
+import { tourClicks } from './tour.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
@@ -1088,6 +1089,7 @@ const dropDraggedPiece = (side, places) =>
 const clickActions = {
   ...accountClickActions,
   ...getTheAppClicks,
+  ...tourClicks,
   ...skillsClickActions,
   'skills-close': closeForm,
   ...runCodeClickActions,

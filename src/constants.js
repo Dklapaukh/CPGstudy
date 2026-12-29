@@ -592,6 +592,8 @@ export const UNDO_SHOW_MS = 5000;
 // a browser that never says the app is installed.
 export const INSTALL_RECORD_KEY = `${KEY_PREFIX}cpg-install-v1`;
 export const INSTALL_WAIT_MS = 15000;
+// The walkthrough (feature 60): '1' once it has opened by itself on this phone.
+export const TOUR_SEEN_KEY = `${KEY_PREFIX}cpg-tour-seen-v1`;
 // Shift times for the reminder (owner, 12 Dec 2026, GD-10, GD-14 to GD-16), never typed by
 // users. 4 on, 4 off and 3 on, 3 off by day of the cycle; days of the week early or late.
 export const FOUR_FOUR_SHIFT_TIMES = [

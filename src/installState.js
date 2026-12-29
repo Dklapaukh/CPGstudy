@@ -36,6 +36,9 @@ export const thisDevice = () =>
 /** True in the installed app, and in a browser that knows the app is installed beside it. */
 export const isAppInstalled = () => openedFromHomeScreen() || installRecord().installed === true;
 
+/** True while the demo still offers the app: neither installed nor told "Not now" (GA-F). */
+export const isAppOffered = () => !isAppInstalled() && !installRecord().notNow;
+
 /** True when the Get the app screen should show after signing in (see offerIsDue). */
 export const isOfferDue = () => offerIsDue(installRecord(), openedFromHomeScreen());
 

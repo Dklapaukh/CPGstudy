@@ -1,11 +1,11 @@
 /*
  * The banner on the demo tracker, at the top of every tab (F27, feature 40): "Get the app", or Make
  * an account in the installed app and after "Not now"; a way in for people with an account; and that
- * nothing is kept. It also says that scores are private (MV-U).
+ * nothing is kept, with the walkthrough again (feature 60). It also says that scores are private (MV-U).
  * Depends on streakState.js, installState.js, getTheAppView.js, templates.js and constants.js.
  */
 import { isDemoTracker } from '../streakState.js';
-import { isAppInstalled, installRecord, thisDevice } from '../installState.js';
+import { isAppOffered, thisDevice } from '../installState.js';
 import { openedFromHomeScreen } from '../pushSetup.js';
 import { appIconHtml, stepsHtml } from './getTheAppView.js';
 import { scoresPrivateHtml } from './templates.js';
@@ -13,7 +13,7 @@ import { MESSAGES } from '../constants.js';
 
 /** The banner's words and main button. */
 function offerHtml() {
-  if (!isAppInstalled() && !installRecord().notNow) {
+  if (isAppOffered()) {
     return `<div class="demo-banner__offer">${appIconHtml(60, true)}<div>
         <h2>Get the app, free</h2>
         <p>Keep your progress and study with no signal.</p></div></div>${scoresPrivateHtml()}
@@ -33,5 +33,6 @@ export function demoBannerHtml() {
   return `<div class="demo-banner">${offerHtml()}
     <button class="demo-banner__sign-in" type="button" data-action="switch-tracker">
       I already have an account</button></div>
-    <p class="demo-notice">${MESSAGES.DEMO_BANNER}</p>`;
+    <p class="demo-notice">${MESSAGES.DEMO_BANNER}
+      <button class="demo-notice__tour" type="button" data-action="take-tour">Take the tour</button></p>`;
 }

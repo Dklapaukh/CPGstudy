@@ -1,0 +1,297 @@
+/* The walkthrough (feature 60, docs/walkthrough.md): a real screen on the card's colour, the words
+   below. Loaded by index.html only. */
+.tour {
+  --tour-colour: var(--colour-green);
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--colour-background);
+  color: var(--colour-text);
+}
+html:has(.tour[open]) {
+  overflow: hidden;
+}
+/* Each card in its part of the app's colour, darker in the dark. White on each: over 4.5:1. */
+.tour__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.tour__card--guidelines,
+.tour__card--quizzes {
+  --tour-colour: #1f5fb8;
+}
+.tour__card--flashcards,
+.tour__card--draw-up {
+  --tour-colour: #6a3db8;
+}
+.tour__card--scenarios {
+  --tour-colour: #a04600;
+}
+.tour__card--skills {
+  --tour-colour: #2c4a6b;
+}
+.tour__card--streak {
+  --tour-colour: #6b3208;
+}
+.tour__card--mentoring {
+  --tour-colour: #17555b;
+}
+:root[data-theme='dark'] .tour__card--guidelines,
+:root[data-theme='dark'] .tour__card--quizzes {
+  --tour-colour: #1b3a68;
+}
+:root[data-theme='dark'] .tour__card--flashcards,
+:root[data-theme='dark'] .tour__card--draw-up {
+  --tour-colour: #43297a;
+}
+:root[data-theme='dark'] .tour__card--scenarios {
+  --tour-colour: #6b3208;
+}
+:root[data-theme='dark'] .tour__card--skills {
+  --tour-colour: #22364d;
+}
+:root[data-theme='dark'] .tour__card--streak {
+  --tour-colour: #4a2408;
+}
+:root[data-theme='dark'] .tour__card--mentoring {
+  --tour-colour: #123f44;
+}
+:root[data-theme='dark'] .tour__card--last {
+  --tour-colour: #125a3f;
+}
+.tour__bar {
+  flex: none;
+  padding: env(safe-area-inset-top, 0px) calc(0.5rem + env(safe-area-inset-right, 0px)) 0 0;
+  background: var(--tour-colour);
+  text-align: right;
+}
+.tour__skip {
+  min-width: 64px;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tour__skip:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+/* The picture gives way to the words; when even that is not enough, this part scrolls. */
+.tour__page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tour__top {
+  flex: 1 1 24rem;
+  display: flex;
+  justify-content: center;
+  min-height: 11rem;
+  max-height: 24rem;
+  overflow: hidden;
+  background: var(--tour-colour);
+}
+.tour__phone {
+  flex: none;
+  align-self: flex-start;
+  width: min(320px, 84%);
+  margin-top: 0.4rem;
+  border: 7px solid #10201a;
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  overflow: hidden;
+  background: var(--colour-background);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+}
+:root[data-theme='dark'] .tour__phone {
+  border-color: #4a514d;
+}
+.tour__phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tour__icon {
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: #fff;
+  font-size: 1.25rem;
+}
+.tour__icon .app-icon {
+  box-shadow:
+    0 0 0 5px #fff,
+    0 14px 40px rgb(0 0 0 / 40%);
+}
+.tour__words {
+  flex: none;
+  padding: 1.25rem 1.35rem 0.75rem;
+}
+.tour__words h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.tour__words h1:focus {
+  outline: none; /* only where a screen reader starts: nothing here can be pressed */
+}
+.tour__words p {
+  margin: 0;
+  font-size: 1.03rem;
+}
+.tour__words .tour__note {
+  margin-top: 0.5rem;
+  color: var(--colour-muted);
+  font-size: 0.85rem;
+  text-wrap: pretty;
+}
+.tour__card--last .tour__words {
+  text-align: center;
+}
+.tour__foot {
+  flex: none;
+  padding: 0.5rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.tour__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 0.9rem;
+}
+.tour__dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--colour-muted);
+}
+.tour__dots .is-on {
+  width: 24px;
+  background: var(--colour-accent-text);
+}
+.tour__buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+.tour__buttons .button {
+  flex: 1;
+  margin: 0;
+}
+.tour__buttons .tour__back {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 92px;
+}
+.tour__leave {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--colour-accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Each card fades in, so it can be seen that something changed. */
+.tour__page {
+  animation: tour-arrive var(--motion-settle) var(--motion-ease);
+}
+@keyframes tour-arrive {
+  from {
+    opacity: 0;
+  }
+}
+/* A small phone: the words come first, and a line shows where they scroll under the buttons. */
+@media (max-height: 640px) {
+  .tour__top {
+    min-height: 5rem;
+  }
+  .tour__icon .app-icon {
+    width: 5rem;
+    height: 5rem;
+  }
+  .tour__icon b {
+    display: none;
+  }
+  .tour__words {
+    padding-top: 0.9rem;
+  }
+  .tour__words h1 {
+    font-size: 1.35rem;
+  }
+  .tour__foot {
+    border-top: 1px solid var(--colour-line);
+  }
+}
+/* A phone on its side: the picture beside the words. */
+@media (max-height: 500px) and (min-width: 520px) {
+  .tour__page {
+    flex-direction: row;
+  }
+  .tour__top {
+    flex: 0 0 44%;
+    max-height: none;
+    min-height: 0;
+  }
+  .tour__words {
+    flex: 1;
+    height: max-content;
+    margin: auto 0;
+  }
+  .tour__foot {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 24rem) 1fr;
+    align-items: center;
+    column-gap: 1rem;
+    padding-top: 0.6rem;
+    padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  .tour__dots {
+    margin: 0;
+  }
+  .tour__leave {
+    margin: 0;
+  }
+}
+/* A tablet or computer: a card in the middle. */
+@media (min-width: 600px) and (min-height: 501px) {
+  .tour {
+    width: 26rem;
+    height: min(52rem, calc(100dvh - 3rem));
+    margin: auto;
+    border-radius: 24px;
+    box-shadow: 0 12px 48px rgb(0 0 0 / 35%);
+  }
+  .tour::backdrop {
+    background: rgb(5 18 13 / 60%);
+  }
+}
+/* "Take the tour", beside the demo's notice. */
+.demo-notice__tour {
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--colour-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
