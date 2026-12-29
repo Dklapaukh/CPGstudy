@@ -37,11 +37,11 @@ const EVERY_BOX = {
   'src/views/listView.js search-input': leftOut,
   'src/views/loginView.js sign-in-email': leftOut,
   'src/views/practiceTableView.js skills-practice-search': leftOut,
+  'src/views/runOffersView.js run-person-search': leftOut,
   'src/views/scenarioDraftForm.js input ${attrs}': writing,
   'src/views/scenarioDraftForm.js textarea ${attrs}': writing,
   'src/views/scenarioDraftForm.js ${id}': writing, // a vital sign
   'src/views/scenarioView.js rating-${index}': leftOut,
-  'src/views/scenarioView.js scenario-run-code': leftOut,
   'src/views/scenarioView.js struggled': leftOut,
   'src/views/scenarioView.js scenario-debrief-${key}': writing,
   'src/views/nameFields.js ${prefix}-first-name': leftOut,

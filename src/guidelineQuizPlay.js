@@ -6,7 +6,8 @@
  *
  * Course-changing questions (Decision Z15). Only kinds that can be read straight from the layout
  * of the content are made, so no AI is ever needed:
- *   situation  "Which situation is this action for?" (the situation headings of the guideline)
+ *   situation  "Which situation is this action for?" (the situation headings of the guideline),
+ *              never when another situation is right too (situationAnswers.js)
  *   red flag   "Which of these is a red flag in <guideline>?" (bullets under a Red flags heading)
  *   move to    "If <condition> … which guideline?" (an "If" action naming another guideline)
  * Conditions inside a sentence ("Administer adrenaline IM if the patient is not improving") are
@@ -18,7 +19,7 @@
  *     choices, page (where its line is, see guidelineLine.js), and: context, before, after (number: the text either side of the blank) or
  *     line (situation and move-to: the action or condition asked about) }
  * Depends on constants.js, quizDoses.js, quizCards.js, updates.js, questionEdits.js,
- * guidelineQuizRounds.js, guidelineOwnLines.js and guidelineQuizNumbers.js.
+ * guidelineQuizRounds.js, guidelineOwnLines.js, situationAnswers.js and guidelineQuizNumbers.js.
  */
 import { BLOCK, QUIZ_SECTION_NAME } from './constants.js';
 import { plainText, withoutChildDoses, blockText, isChildOnly } from './quizDoses.js';
@@ -31,6 +32,7 @@ import {
   shuffled,
 } from './guidelineQuizRounds.js';
 import { ownLines, isOwnLine } from './guidelineOwnLines.js';
+import { sharedActions } from './situationAnswers.js';
 import { numberPlaces, numberQuestion, valuePools } from './guidelineQuizNumbers.js';
 import { CHILD_ONLY_GUIDELINE_TITLES, tableNames } from './quizCards.js';
 import { fingerprintText } from './updates.js';
@@ -193,8 +195,12 @@ function numberQuestions(quizzed, context) {
   );
 }
 
-/** "Which situation is this action for?": each action found in only one titled situation. */
-function situationQuestions(quizzed) {
+/**
+ * "Which situation is this action for?": the actions found in only one titled situation, all of
+ * them. Those right for another situation too are marked `hasOtherAnswers`, and are left out
+ * (GQ-B) once every question has its id, so that no other question's id changes.
+ */
+function situationQuestions(quizzed, context) {
   const titled = quizzed.rounds.filter((round) => round.title);
   if (titled.length < 2) return [];
   const counts = {};
@@ -204,6 +210,7 @@ function situationQuestions(quizzed) {
       counts[key] = (counts[key] || 0) + 1;
     }),
   );
+  const shared = sharedActions(quizzed, titled, context.medicineNames);
   return titled.flatMap((round) =>
     round.actions
       .filter((action) => counts[normalisedText(action.text)] === 1)
@@ -213,6 +220,7 @@ function situationQuestions(quizzed) {
         line: action.text,
         answer: round.title,
         pool: titled.map((other) => other.title).filter((title) => title !== round.title),
+        ...(shared.has(action) ? { hasOtherAnswers: true } : {}),
       })),
   );
 }
@@ -298,13 +306,14 @@ function moveToQuestions(quizzed, context) {
 
 /** Every question of a guideline, in play order: rounds, numbers, then the other kinds. */
 export function guidelineQuestions(quizzed, context) {
-  return withUniqueIds([
+  const questions = withUniqueIds([
     ...orderQuestions(quizzed, context),
     ...numberQuestions(quizzed, context),
-    ...situationQuestions(quizzed),
+    ...situationQuestions(quizzed, context),
     ...redFlagQuestions(quizzed, context),
     ...moveToQuestions(quizzed, context),
   ]);
+  return questions.filter((question) => !question.hasOtherAnswers);
 }
 
 /* ---------- Steps of a play ---------- */

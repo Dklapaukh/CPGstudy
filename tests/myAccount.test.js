@@ -87,6 +87,12 @@ function answer(path, options) {
       { person: 'user-kim', name: 'Kim' },
     ]);
   }
+  if (path === 'rest/v1/rpc/my_run_offers') {
+    return reply(200, [
+      { is_sent: false, name: 'Tama', title: 'Netball ankle', run: { at: 5, plus: 'Stayed calm' } },
+      { is_sent: true, name: 'Kim', title: 'Long lie', run: null, sent_at: '2026-12-28T00:00:00Z' },
+    ]);
+  }
   if (path.startsWith('rest/v1/history')) {
     return isHistoryDown
       ? reply(503, null)
@@ -198,6 +204,8 @@ test('Download my data: one page with everything, or none at all', async () => {
     'With Dana (your mentor)',
     '<b>Shift colour:</b> green, confirmed',
     '<b>People you found by email:</b> Tama',
+    'Stayed calm',
+    '<b>Sent to:</b> Kim',
     'Patient details are not in this file',
   ]) {
     assert.ok(page.includes(text), `the page has ${text}`);

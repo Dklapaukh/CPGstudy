@@ -68,6 +68,9 @@ export function crewPeople(colour = '') {
   return read && (read.rows || (read.hasFailed ? [] : null)) ? read.rows || [] : null;
 }
 
+/** True when those people couldn't be read, so an empty list says nothing. */
+export const hasCrewFailed = (colour = '') => crewRead()[colour]?.hasFailed === true;
+
 /** The confirmed shift colour of someone in a list already read, or ''. */
 export const knownShift = (id) =>
   Object.values(crewRead())

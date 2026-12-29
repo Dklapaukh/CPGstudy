@@ -109,6 +109,15 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   new-medicines setting (Quiz settings) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
+- **Offering notifications (NT-H, `tests/noticeAsk.test.js`, `tests/noticeAskOpening.test.js`):** once per account on each phone, in the installed
+  app only, after a sign-in or as it opens on Guidelines or Activities; not over a link, a round, a form or another question, nor where
+  notifications are allowed, blocked or turned off. Turn on asks the phone and turns on every kind, not the reminder; Not now and Back never
+  ask again; a yes with no signal is finished at the next opening. By hand: the phone's own question on an iPhone and an Android phone.
+- **Walkthrough (feature 60, `tests/tour.test.js`, `tests/tourInChrome.test.js`):** never opens by itself: "New here?" above the demo's banner
+  offers it until it is taken, then a link by "You're in the demo" (not in the installed app or after "Not now"). Next, Back, a swipe and the phone's Back turn the
+  cards; Skip and Escape close it and leave the Get the app banner; the last card opens Get the app, or Make an account.
+- Guideline quiz: a "Which situation is this action for?" question has one right answer: asthma never asks about magnesium or steroids; COPD
+  still asks "Do not administer midazolam" (GQ-B).
 - Guideline quiz: cards move with the arrows and to and from "Not in this guideline"; dragging
   by the grip on a phone (by hand); a perfect play scores 100% and saves `quiz-order-<id>`; the
   picker shows the best score, a new play shows best and most recent, the list row the most
@@ -276,18 +285,21 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   no form, leaving an unfinished entry alone. The same on an Android notification opens nothing; the job is in the log when the app next opens.
 - **Job notifications (feature 41, `tests/notices.test.js`):** a switch for each kind in Settings (NT-D); the reminder and they leave each other on;
   signing out takes the phone off and ends the browser's own, with no signal too (NT-E, `tests/signOutPush.test.js`). By hand: one arrives, and a tap opens Skills; a mentor's new debrief tells the mentee (NT-C).
-- **Custom verbal scenarios and run codes (feature 36, `docs/custom-scenarios.md`):** for an
+- **Custom verbal scenarios (feature 36, `docs/custom-scenarios.md`):** for an
   account, Verbal scenarios has + Write your own: the editors' form; saving needs "It's made up"
   ticked and every box, saves to `custom_scenarios` (Suggest it for the bank as ticked) and opens
   the scenario to run, with its "Your own scenario" card; Your own (n) lists it and a scenario
-  someone ran with you (read by id); its writer deletes it after asking. Show my code shows a
-  6-letter code; Finish › Save this run to › Someone else shows the code box, names whose code it
-  is, refuses a wrong one and saves to them with nothing on this phone (`tests/accountSignIn.test.js`,
-  `tests/runCodes.test.js`, `tests/customScenarios.test.js`). Editor page: Suggested by staff
+  someone ran with you (read by id); its writer deletes it after asking (`tests/customScenarios.test.js`,
+  `tests/accountSignIn.test.js`). Editor page: Suggested by staff
   lists those waiting; one opens filled in, needs a level, and Add to the bank saves
   `scenario|<same id>` with its levels and marks it added; Not for the bank asks, then marks it
   declined (`tests/editor.test.js`). Database rules: `npm run check:schema`. By hand on a phone:
   the screens look right.
+- **Scenario runs for someone else (feature 58, `tests/runOffers.test.js`):** Save this run to › Someone else opens a search (names, or a whole email) and Save sends
+  the run as a request; a mentee's still saves straight away. With no signal it is kept and goes later; one refused stays with why, Try again and Delete. Sent, waiting
+  for an answer never shows the score; Withdraw asks first. The learner has a dot on Activities and a card with the score: Add to my record (a scenario someone wrote
+  then opens) or No thanks, asked first; one no longer waiting says nothing was added. Database rules: `npm run check:schema`. By hand: the notification says only
+  who, a tap opens Verbal scenarios, and with that already open the card appears by itself.
 - Back (NV-R): from every screen the phone's Back returns to the one before; it closes a search
   page, question box or comment panel first, and is End during a round, wherever it was started from, as is
   "‹ Back" at the top (NV-T, `tests/roundBack.test.js`): End's question shows in the bar at the foot and nothing

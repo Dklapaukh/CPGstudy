@@ -57,7 +57,7 @@
 - DD-F, DD-G (owner, 22 Dec 2026, `docs/design-direction.md`): its own activity; marked in the dose with the volume
   beside it.
 - DU-A (owner, 22 Dec 2026, 1A): fixed and weight-based doses, with a patient given; no ranges.
-- DU-B (owner, 2A): the preparation was asked only when there is a dilution; replaced by DU-J.
+- DU-B: replaced by DU-J, then DU-O.
 - DU-C (owner, 3A): 10 mixed doses, or all the doses of one medicine. An exception to UX-A.
 - DU-D (owner, 4A): misses come back once; first tries score; the best is saved.
 - DU-E (owner's preparations, 22 Dec 2026): "Fentanyl is always drawn up 10mcg/ml but comes 50mcg/
@@ -72,8 +72,7 @@
 - DU-I (owner, 23 Dec 2026: "make sure syringes can be filled up to their max volume"): real syringe sizes,
   one of the two smallest that hold the dose, marked to the top. Claude: Enoxaparin SC and Tenecteplase
   only in the syringe they come with.
-- DU-J (owner, 23 Dec 2026: "Confirm dilution or ask it as a question first"): the preparation is asked for
-  every dose, undiluted ones included. Claude wrote the wrong choices for the undiluted ones.
+- DU-J: replaced by DU-O.
 - DU-K (Claude, 23 Dec 2026, from F25): marks only where real syringes have them, still labelled in the dose
   (DD-G). The random step sizes went with it.
 - DU-L (owner, 24 Dec 2026, 1A 2A 3A): the doses the guideline gives no dilution for stay, only undiluted right, with
@@ -110,7 +109,7 @@
   Second syringe shows for every powder, so that it does not give the answer away.
 - DU-Z (owner, 29 Dec 2026, "Both, on those two doses"): the 1 litre bag of saline and the 100 ml bag of glucose. Claude: only the 10 ml saline
   ampoule is beside them, for room.
-- DU-AA (owner, 29 Dec 2026, "Always a new syringe"): for the dose, once the medicine is in the bag; replaced by DU-AC.
+- DU-AA: replaced by DU-AC.
 - DU-AB (owner, 29 Dec 2026, "Makers' pictures, now"): the litre bag is drawn from the picture of the maker's bag on a supplier's page (EBOS,
   AHB1324), with no brand marks. Claude: a white panel behind the print of both bags, so that it can be read.
 - DU-AC (owner, 29 Dec 2026): "something that shows the volume currently drawn/ administered as it can be hard to tell"; for a bag "asking for a

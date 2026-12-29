@@ -28,10 +28,19 @@
 - The pull request merges itself (D2) when `npm run check` passed and nothing is flagged:
   no guideline under "Check formatting", no new or removed guideline, and the same output from
   `scripts/practice-level-review.js` before and after the rebuild (any difference counts, even
-  reworded card text). `scripts/pdf-merge-decision.js` decides; the pull request says which, and
+  reworded card text), and no Guideline quiz situation question to check (below).
+  `scripts/pdf-merge-decision.js` decides; the pull request says which, and
   lists the practice level differences. After merging itself it deletes the branch and starts
   `checks` on `main`, which publishes the update (pushes by the workflow token start no
   workflows). Otherwise it waits for the owner as before; a merge by hand starts `checks` itself.
+- Situation questions (GQ-C in `guideline-quiz.md`, `scripts/situationChecks.js`): the update also
+  waits when "Which situation is this action for?" would ask something not in
+  `content/situation-questions-checked.json` (a new or reworded action, or a new situation to choose
+  from), or a line of `content/shared-situation-actions.js` matches no action any more. Before
+  merging, on the update's branch: run `node scripts/situationChecks.js` to list them; check each
+  against the guideline; add any with a second right answer to the shared list, and correct or
+  remove lost lines there; then `node scripts/situationChecks.js --record` and commit both files.
+  Merged without that, the app still works, but every later update waits for the same questions.
 - If nothing changed, it runs `--check`, which fails (a red run) if the converter no longer
   gives the rebuild recorded in `content/pdf-rebuild.json`.
 - One-off setup: Settings, Actions, General, Workflow permissions, tick "Allow GitHub Actions to
@@ -105,6 +114,7 @@
   the rest publish themselves"): `scripts/changedNumbers.js` compares every number with the words
   after it, anywhere but the version history. Editors' changes still publish themselves; each one
   learners will see is posted on a GitHub issue, which emails the owner.
+- GQ-C (Claude, 29 Dec 2026): an update with unchecked situation questions waits (above).
 - F34 (23 Dec 2026): an update that renumbers or renames a guideline waits for the owner.
 - F8 (owner, 23 Dec 2026: "Next time it opens, plus a small bar"): replaces UR-A's network first, U
   (nothing changes until "Update now"), T (the bar is for guidelines only) and F38.

@@ -159,14 +159,7 @@ Eleven items in four phases, all released 14 Dec 2026. Decisions and code commen
   different things. A grad will become an EMT during their grad year. A supervised paramedic is
   the role immediately after the Grad year. They will do a paramedic assessment at some point. On
   completion of the assessment they take on the role and ATP of a paramedic. ICP and CCP are the
-  same." Claude: the Skills role and Settings › Practice level (ATP) stay apart (saving a role
-  never changes Settings, since a role does not say the ATP); Graduate and Supervised Paramedic
-  now work in the EMT column of 1.1 for medicines and doses (was Paramedic, SK-P), ECP stays in
-  Paramedic; before any entry, the role starts from the ATP: EMT → Graduate, Paramedic, ICP and
-  CCP → the same role (`ROLE_FOR_PRACTICE_LEVEL`). Entries already saved keep their doses.
-  Replaced the same day by AC-J (`docs/skills-log.md`): no job titles; Settings asks "ATP you're
-  studying to" (was "Practice level (ATP)"), on sign-up, account set-up, the Medicines quiz and
-  the Medicine test too, and it sets the Skills log's medicines and doses.
+  same." Claude's part: replaced by AC-J (`skills-log-decisions.md`).
 - AC-F (owner, 20 Dec 2026, "A"): below "Quiz this guideline", "Verbal scenarios with this
   guideline": one card per verbal scenario that uses it, opening it (Claude: three shown, the
   rest folded under "n more", `SCENARIO_LINKS_SHOWN`). Rejected: leave it to Skills › Not met yet.

@@ -1,5 +1,5 @@
 /*
- * The switches for notifications about shared jobs, debriefs and "Not mine" answers on Settings'
+ * The switches for notifications about shared jobs, debriefs, "Not mine" answers and scenario runs on Settings'
  * Notifications and roster screen (features 41 and 49, NT-D; notifyView.js), each for this phone only.
  * Their listener is attached here; `redraw` draws the screen again.
  * Depends on noticeState.js, pushUses.js and settingsSwitch.js.
@@ -24,11 +24,16 @@ const SWITCHES = [
     label: '“Not mine” answers',
     hint: 'About jobs you logged with someone',
   },
+  {
+    kind: NOTICE_KIND.RUNS,
+    label: 'Verbal scenario runs',
+    hint: 'When someone sends you a run to add',
+  },
 ];
 let lastMessage = '';
 const moved = new Map(); // the switches being changed: kind to where each was moved
 
-/** The three switches; one being changed stays where it was moved. */
+/** The switches; one being changed stays where it was moved. */
 export function noticeSwitchesHtml() {
   const on = noticeKindsOn();
   return SWITCHES.map(({ kind, label, hint }) =>

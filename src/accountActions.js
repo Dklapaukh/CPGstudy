@@ -124,6 +124,7 @@ async function readMyData(me) {
     shifts,
     found,
     crew,
+    runOffers,
   ] = await Promise.all([
     loadProfileName(me),
     loadEntries(0, me),
@@ -140,6 +141,7 @@ async function readMyData(me) {
     read('shift_colours?select=shift,status&order=person'),
     read(`found_people?select=person&finder=eq.${me}&order=person`),
     callDatabaseFunction('crew_people', {}, me), // the names of those found
+    callDatabaseFunction('my_run_offers', {}, me), // nobody can read that table itself (CS-I)
   ]);
   const spaces = links.map((link) => ({
     name: link.name || 'Someone',
@@ -154,6 +156,7 @@ async function readMyData(me) {
     spaces,
     scenarios,
     sharedJobs,
+    runOffers,
     history,
     roles: roles.map(({ role }) => role),
     phones,

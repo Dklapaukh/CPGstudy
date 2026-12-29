@@ -262,13 +262,52 @@ export function mergeReport(report, titleOf) {
   ].join('\n');
 }
 
+const LONGEST_QUOTE = 120;
+
+/** A guideline line in quotation marks, cut short when it is long. */
+const quoted = (line) =>
+  line.length > LONGEST_QUOTE ? `“${line.slice(0, LONGEST_QUOTE).trim()}…”` : `“${line}”`;
+
+/**
+ * Why an update waits because of the Guideline quiz's "Which situation is this action for?"
+ * questions (GQ-B). Takes situationsToCheck() (scripts/situationChecks.js), or null when it could
+ * not run. Written for the owner, who is not technical.
+ */
+function situationHolds(toCheck) {
+  if (!toCheck) return ['The Guideline quiz questions could not be checked. Ask Claude to look.'];
+  const askClaude = 'Before merging, ask Claude to check';
+  const holds = [];
+  if (toCheck.unchecked.length) {
+    const places = toCheck.unchecked.map(({ guideline, situation, line }) =>
+      line
+        ? `${guideline}, ${situation}: ${quoted(line)}`
+        : `${guideline}: a new choice, “${situation}”`,
+    );
+    holds.push(
+      'The Guideline quiz has new or reworded “Which situation is this action for?” questions. ' +
+        'Nobody has checked that each has only one right answer, so a right answer could be ' +
+        `marked wrong. ${askClaude} these: ${places.join('; ')}.`,
+    );
+  }
+  if (toCheck.lost.length) {
+    const places = toCheck.lost.map(({ guideline, line }) => `${guideline}: ${quoted(line)}`);
+    holds.push(
+      'The Guideline quiz leaves out some questions because they have more than one right answer. ' +
+        'These lines were reworded or removed in the new PDF, so their questions could come back. ' +
+        `${askClaude} them: ${places.join('; ')}.`,
+    );
+  }
+  return holds;
+}
+
 /**
  * Why a PDF update must wait for the owner instead of merging itself (Decision D2). Takes the
  * report from mergeRebuilt, whether `npm run check` passed, and the output of
- * scripts/practice-level-review.js before and after the update (null when it could not run).
+ * scripts/practice-level-review.js before and after the update (null when it could not run), and
+ * the quiz questions to check (see situationHolds).
  * Returns one sentence per reason; an empty list means the update may merge itself.
  */
-export function updateHolds({ report, checkPassed, levelsBefore, levelsAfter }) {
+export function updateHolds({ report, checkPassed, levelsBefore, levelsAfter, situations }) {
   const holds = [];
   if (!checkPassed) holds.push('`npm run check` failed on the rebuilt content.');
   if (report.checkFormatting.length) {
@@ -291,5 +330,5 @@ export function updateHolds({ report, checkPassed, levelsBefore, levelsAfter }) 
     // Owner, 8 Dec 2026: any difference counts, including reworded card text.
     holds.push('What a practice level is shown in the Medicines quiz has changed.');
   }
-  return holds;
+  return [...holds, ...situationHolds(situations)];
 }

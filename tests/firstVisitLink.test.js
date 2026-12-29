@@ -22,4 +22,5 @@ test('a shared guideline link opens that guideline on a first visit, in the demo
   assert.ok($('.guideline-body'), 'the guideline is showing');
   assert.match($('#app').textContent, /Care During the Last Days of Life/);
   assert.equal(location.hash, '#cpg-1-14', 'the address keeps the link');
+  assert.equal($('.tour'), null, 'the walkthrough opens only when asked for (feature 60, WT-H)');
 });

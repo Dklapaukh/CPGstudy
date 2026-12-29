@@ -45,13 +45,14 @@ export const personCardHtml = (person, removeHtml) =>
     knownShift(person.id),
   )}${removeHtml}</li>`;
 
-/** Someone the search found, added with one tap. */
-const pickCardHtml = ({ person, name, shift }) =>
-  `<li><button class="crew-card" type="button" data-action="skills-pick-person"
+/** Someone a search found, picked with one tap (`action`). */
+const pickCardHtml = ({ person, name, shift }, action) =>
+  `<li><button class="crew-card" type="button" data-action="${action}"
     data-person="${escapeHtml(person)}" data-name="${escapeHtml(name || '')}"><b
     class="skills-person">${escapeHtml(name || 'No name yet')}</b>${shiftTagHtml(shift)}</button></li>`;
 
-const cardsHtml = (people) => `<ul class="crew-cards">${people.map(pickCardHtml).join('')}</ul>`;
+export const cardsHtml = (people, action = 'skills-pick-person') =>
+  `<ul class="crew-cards">${people.map((person) => pickCardHtml(person, action)).join('')}</ul>`;
 
 const noteHtml = (text) => `<p class="skills-note" role="status">${text}</p>`;
 

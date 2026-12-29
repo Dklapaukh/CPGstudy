@@ -615,8 +615,7 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
 - RL-J (owner, 14 Dec 2026, "these lists should generally refer to things that have to be known,
   1.15 is effectively only needed for reference ... It would almost fill like an extra credit
   slot"): principle 8.
-- RL-K (owner, 14 Dec 2026, "the odds of a hypothermic arrest are miniscule"): leave out rare
-  situations. Replaced by RL-P.
+- RL-K: replaced by RL-P.
 - RL-L (owner, 14 Dec 2026, "the tile will need to note that cardiac arrest post drowning guidance
   is only in the drowning guideline"): principle 10. Only part of it is only in 11.1, so the
   reason names that part.
@@ -701,10 +700,7 @@ Principle numbers in RL-A to RL-AA are the earlier fourteen. Their places now (R
   1.18 is in its "Used in" row. The options were B (left out) and C (a full chip).
 - RL-AQ (owner, 20 Dec 2026, Q5 "yes"): the 1.19/14.29 methoxyflurane mismatch is added to the
   possible report under Later.
-- RL-AR (owner, 20 Dec 2026, Q1 option A; replaced by RL-BP, with RL-AS and RL-AU's Reverses row): the medicine-page model, principle 8: a complete "Used
-  in" row, a few tiles only where a guideline adds something about the medicine, "Not given in"
-  lines and a "Reverses" line. The options were B (row and lines only, no tiles) and C (no row;
-  every guideline that gives it a tile).
+- RL-AR: replaced by RL-BP.
 - RL-AS (owner, 20 Dec 2026, Q2 option C): 5.6 is a chip only on 14.33. The options were A (a tile:
   "Most aren't transported once they obey commands and mobilise; 14.33: naloxone may wear off before
   the opiate and need repeating") and B (a tile: "Same strongly-suspected rule, but recreational

@@ -94,13 +94,14 @@ export const state = {
   // A scenario opened from a mentee's page in the manager view: { scenarioHash, mentee } (their
   // account id), so its Finish starts on saving to them (MV-M). Memory only.
   runFor: null,
-  // Run codes (CS-B): whether Finish saves to someone else by their code, the code typed and
-  // whose it is (kept for the next run with the same person), and this account's own code
-  // shown on the Scenarios screen ({ code, until }). Memory only.
-  runForCode: false,
-  runCodeTyped: '',
-  runCodeName: '',
-  myRunCode: null,
+  // A run sent to someone else (CS-I): whether that is chosen, who ({ person, name }, or null until picked), the
+  // last email looked up in the search ({ text, value }), and what the Scenarios screen says about the last
+  // answer given ({ text, scenarioId }) or run taken back. Memory only.
+  runForOther: false,
+  runPerson: null,
+  runPersonFound: null,
+  runOfferMessage: null,
+  runSentMessage: '',
   // Write your own (CS-A): the form's box texts (scenarioEdits.js emptyScenarioDraft, made when
   // the form first opens), the box that couldn't be kept ({ path, error }, or { error }) and the
   // two ticks. Memory only, until saved.

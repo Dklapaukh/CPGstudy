@@ -5,6 +5,18 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+## Release 2026-12-29, fourth (walkthrough; scenario runs as requests; notifications offered; fairer Guideline quiz)
+
+- 2026-12-29: The installed app offers notifications once, just after signing in, or as it next opens for people already signed in (NT-H,
+  `docs/notifications.md`). The phone's Back works after signing in from the demo.
+- 2026-12-29: A walkthrough of the app, offered at the top of the demo ("New here? Take the tour"): nine cards with real screens, ending in Get the
+  app (feature 60, WT-H, `docs/walkthrough.md`).
+- 2026-12-29: The walkthrough's cards say about half as much, and the flashcards card names spaced repetition (WT-G).
+- 2026-12-29: Verbal scenarios: a run for someone else is sent to them by name or email, and goes in their record once they add it, in place of
+  the 6-letter run code (feature 58, CS-I, CS-J, `docs/custom-scenarios.md`). Needs a database change.
+- 2026-12-29: Guideline quiz: "Which situation is this action for?" is no longer asked when another situation is right too (113 of 195 left
+  out, GQ-B); a guidelines update that brings unchecked ones waits for the owner (GQ-C, `docs/guideline-quiz.md`).
+
 ## Release 2026-12-29, third (scores are private; flashcards learnt at 21 days; OPA and NPA pictures)
 
 - 2026-12-29: Scores are private: mentors, managers and the owner see what was done, never a quiz score or scenario rating; the demo, the start of

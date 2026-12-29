@@ -41,7 +41,7 @@ function parseShot(text) {
 async function takeShot(browser, origin, shot, theme, outDir, fullPage, query = '') {
   const context = await newPhone(browser, { viewport: PHONE, deviceScaleFactor: PIXEL_RATIO });
   await context.addInitScript(
-    ([key, value]) => localStorage.setItem(key, value),
+    ([themeKey, value]) => localStorage.setItem(themeKey, value),
     [THEME_STORAGE_KEY, theme],
   );
   const page = await context.newPage();

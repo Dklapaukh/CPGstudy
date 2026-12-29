@@ -15,6 +15,7 @@ const CONTENT_TYPES = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
 };
 const NOT_THIS_COMPUTER = /^https?:\/\/(?!127\.0\.0\.1)/;
 

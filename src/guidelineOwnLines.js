@@ -1,7 +1,7 @@
 /*
  * Guideline quiz: whether a card borrowed from another guideline is also said by this one, so a
  * guideline's own step is never marked "Not in this guideline" (F2, docs/guideline-quiz.md
- * GQ-A). Pure: takes a guideline and texts, returns plain values.
+ * GQ-A). situationAnswers.js uses it too. Pure: takes a guideline and texts, returns plain values.
  * Depends on constants.js, quizDoses.js and guidelineQuizRounds.js.
  */
 import { BLOCK } from './constants.js';
@@ -24,7 +24,7 @@ const PUNCTUATION_PATTERN = /[^a-z0-9.%]+|\.(?!\d)/g;
 const ENDING_PATTERN = /(?<=[a-z]{4})(?:ing|ed|es|s)$/;
 
 /** The words and numbers of a text that say what the step is. */
-function tellingWords(text) {
+export function tellingWords(text) {
   const words = normalisedText(text).replace(PUNCTUATION_PATTERN, ' ').split(' ');
   const telling = words.filter((word) => word && !COMMON_WORDS.has(word));
   return new Set(telling.map((word) => word.replace(ENDING_PATTERN, '')));

@@ -25,6 +25,7 @@ import {
   signOut,
   refreshScreen,
   redrawAfterDebriefs,
+  redrawAfterRunOffers,
   redrawMentoringNews,
   openPhoneData,
   takeSignInMessage,
@@ -45,11 +46,14 @@ import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncSkillChecks } from './skillsEvents.js';
 import { checkThisPhone } from './reminderState.js';
 import { checkNoticePhone } from './noticeState.js';
+import { askNoticesWhenDue } from './noticeAsk.js';
 import { syncDebriefs, debriefsNeedingPatient, lateDebriefs } from './debriefState.js';
 import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
+import { syncRunOffers, listenForRuns } from './runOffers.js';
+import { hasRunNews } from './runOfferEvents.js';
 import { listenForAccepted } from './acceptedJobs.js';
 import { isSkillsShowing } from './views/skillsHomeView.js';
-import { setSkillsNews } from './views/tabBar.js';
+import { setSkillsNews, setActivitiesNews } from './views/tabBar.js';
 import {
   SCREEN,
   BACKGROUND_SYNC_INTERVAL_MS,
@@ -87,6 +91,7 @@ function startApp() {
       (asks) => asks().length > 0,
     ),
   );
+  setActivitiesNews(hasRunNews); // a scenario run to answer (CS-I)
   ignoreSecondTaps(document); // first, so nothing else hears them
   attachEventListeners();
   startGetTheApp();
@@ -106,6 +111,7 @@ function startApp() {
     if (state.screen === SCREEN.TRACKER) {
       syncDebriefs(redrawAfterDebriefs); // SK-AK
       syncSharedJobs(redrawAfterDebriefs); // jobs logged with this person
+      syncRunOffers(redrawAfterRunOffers); // scenario runs to answer (CS-I)
       if (isSkillsShowing()) syncSkillChecks(); // what a mentor confirmed meanwhile
       rereadMentoring(); // the other person's changes, while the space is showing (MS-Z)
     }
@@ -113,6 +119,10 @@ function startApp() {
   // A job accepted on its notification while the app is open (NT-G).
   listenForAccepted(() => {
     if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs, { isNow: true });
+  });
+  // A scenario run sent to this person while the app is open (CS-J).
+  listenForRuns(() => {
+    if (state.screen === SCREEN.TRACKER) syncRunOffers(redrawAfterRunOffers, { isNow: true });
   });
   window.addEventListener('pagehide', keepDrafts);
   window.addEventListener('pagehide', keepRounds);
@@ -123,7 +133,9 @@ function startApp() {
   window.addEventListener('online', () => {
     state.lastSyncFailed = false;
     syncNow();
-    if (state.screen === SCREEN.TRACKER) syncSharedJobs(redrawAfterDebriefs); // offers that waited (F35)
+    if (state.screen !== SCREEN.TRACKER) return;
+    syncSharedJobs(redrawAfterDebriefs); // offers that waited (F35)
+    syncRunOffers(redrawAfterRunOffers, { isNow: true }); // and scenario runs (CS-I)
   });
   window.addEventListener('offline', updateSyncStatus);
   window.addEventListener('storage', followOtherWindow);
@@ -190,9 +202,11 @@ function openFirstScreen() {
     loadMentorsOnce(redrawMentoringNews);
     syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log (SK-AK)
     syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person
+    syncRunOffers(redrawAfterRunOffers); // scenario runs to answer (CS-I)
     checkThisPhone(() => {}); // the reminder still reaches this phone (GD-46)
     checkNoticePhone(); // and so do notifications about jobs and debriefs (feature 41)
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
+    askNoticesWhenDue(); // once, for someone who signed in before the app asked (NT-H)
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());
   } else {

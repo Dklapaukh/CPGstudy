@@ -14,18 +14,19 @@ import {
   carryOnRound,
 } from './keptRounds.js';
 import { ROUND_KINDS } from './roundKinds.js';
+import { serverNow } from './clock.js';
 import { clearPatients } from './skillsLogState.js';
 import { accountClickActions, accountFormActions } from './accountEvents.js';
 import { skillsClickActions, skillsInput, skillsChange, openNewestMonth } from './skillsEvents.js';
 import { closeForm, formPulledDown } from './leaveForm.js';
 import { startSheetDrag } from './views/sheetDrag.js';
 import {
-  runCodeClickActions,
-  runCodeInput,
-  runCodeChange,
-  isSavingByCode,
-  saveRunByCodeFrom,
-} from './runCodeEvents.js';
+  runOfferClickActions,
+  runForChange,
+  redrawRunFor,
+  isSendingRun,
+  sendRunFrom,
+} from './runOfferEvents.js';
 import {
   customScenarioClickActions,
   customScenarioInput,
@@ -189,6 +190,8 @@ import { askFirst } from './askFirst.js';
 import { stoppedForNhi } from './nhiBlock.js';
 import { tickPhone } from './phoneTick.js';
 import { getTheAppClicks, offerAccount } from './getTheApp.js';
+import { tourClicks } from './tour.js';
+import { noticeAskClicks } from './noticeAsk.js';
 import { openCommentPanel } from './views/commentPanel.js';
 import {
   UPDATE_NOW_QUESTION,
@@ -400,7 +403,8 @@ function readDebrief() {
     DEBRIEF_TEXTS.map(([key]) => [key, byId(`scenario-debrief-${key}`).value.trim()]),
   );
   return {
-    at: Date.now(),
+    at: serverNow(), // as the database checks it, and orders runs by it, whoever's phone it was run on
+
     struggled: [...app.querySelectorAll('input[name="struggled"]:checked')].map((box) => box.value),
     rated: RATED_ON.COMPETENCIES,
     ratings: readCompetencyRatings(),
@@ -413,7 +417,13 @@ function readDebrief() {
 function noteFinishForm() {
   if (!state.scenarioDebriefId || !byId('scenario-debrief-level')) return;
   const mentee = byId('scenario-run-for')?.value || '';
-  state.scenarioDraft = { ...readDebrief(), scenarioId: state.scenarioDebriefId, mentee };
+  const person = isSendingRun() ? state.runPerson : null; // who it is sent to (CS-I)
+  state.scenarioDraft = {
+    ...readDebrief(),
+    scenarioId: state.scenarioDebriefId,
+    mentee,
+    ...(person ? { person } : {}),
+  };
 }
 
 /**
@@ -465,8 +475,8 @@ async function saveRunForMenteeFrom(button, scenario, run, mentee) {
 /**
  * Saves the run with its debrief (ratings and notes), adds the ticked guidelines to Guidelines
  * to learn, says the score and how many guidelines fitted, and plays any streak power-up. A run
- * saved to a mentee goes to them instead (saveRunForMenteeFrom), as does one saved to someone
- * else by their run code (saveRunByCodeFrom, CS-B).
+ * saved to a mentee goes to them instead (saveRunForMenteeFrom), and one for someone else is sent
+ * to them as a request (sendRunFrom, CS-I).
  */
 function saveScenarioDebrief(button) {
   const scenario = scenarioById(button.dataset.id);
@@ -475,12 +485,12 @@ function saveScenarioDebrief(button) {
   if (stoppedForNhi(DEBRIEF_TEXTS.map(([key]) => run[key]))) return;
   // Sent to someone else, a run is known by its time: pressed again after a lost reply, it keeps the
   // first press's, so the database takes it once (T11).
-  if (isSavingByCode() || byId('scenario-run-for')?.value) {
+  if (byId('scenario-run-for')?.value) {
     button.dataset.at = button.dataset.at || run.at;
     run.at = Number(button.dataset.at);
   }
-  if (isSavingByCode()) {
-    saveRunByCodeFrom(button, scenario, run, showRunSaved);
+  if (isSendingRun()) {
+    sendRunFrom(button, scenario, run, showRunSaved);
     return;
   }
   const mentee = byId('scenario-run-for')?.value;
@@ -608,6 +618,7 @@ const PICKER_SCREENS = {
     renderSkills();
   },
   'skills-practice': renderSkills,
+  'run-person': redrawRunFor,
 };
 
 /** Records a guideline picker's search text and redraws its screen once typing has paused. */
@@ -1088,9 +1099,11 @@ const dropDraggedPiece = (side, places) =>
 const clickActions = {
   ...accountClickActions,
   ...getTheAppClicks,
+  ...tourClicks,
+  ...noticeAskClicks,
   ...skillsClickActions,
   'skills-close': closeForm,
-  ...runCodeClickActions,
+  ...runOfferClickActions,
   ...customScenarioClickActions,
   'switch-tracker': () => showOverTracker(showLogin),
   'show-signup': () => showOverTracker(showSignup),
@@ -1256,7 +1269,7 @@ const clickActions = {
 function handleInput(event) {
   const { target } = event;
   if (mentoringInput()) return;
-  if (skillsInput(target) || runCodeInput(target)) return;
+  if (skillsInput(target)) return;
   if (customScenarioInput(target)) return;
   if (event.target.id === 'search-input') changeSearchText(event.target);
   if (event.target.dataset.picker) changePickerSearch(event.target);
@@ -1271,7 +1284,7 @@ function handleInput(event) {
 function handleChange(event) {
   const { target } = event;
   if (mentoringChange(event)) return;
-  if (skillsChange(target) || runCodeChange(target)) return;
+  if (skillsChange(target) || runForChange(target)) return;
   if (customScenarioChange(target)) return;
   if (event.target.dataset.setting) {
     saveQuizSetting(event.target.dataset.setting, event.target.value);
