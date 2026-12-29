@@ -16,9 +16,10 @@ after(() => chrome?.stop());
 const skip = chrome ? false : 'No Chrome on this computer: install it, or set CHROME_PATH';
 const axeSource = await readFile(createRequire(import.meta.url).resolve('axe-core/axe.min.js'));
 
-/** Opens the walkthrough as a first visit does. */
+/** Opens the walkthrough from "New here?" on a first visit. */
 async function openTour(options = {}) {
-  const page = await openApp(chrome, { isStill: true, isTourSeen: false, ...options });
+  const page = await openApp(chrome, { isStill: true, ...options });
+  await page.click('[data-action="take-tour"]');
   await page.waitForSelector('.tour h1');
   await settle(page);
   return page;
@@ -141,7 +142,7 @@ test('a swipe turns one card, and the browser is kept from its own', { skip }, a
   await page.context().close();
 });
 
-test('Back before any tap only closes it, and it can be left', { skip }, async () => {
+test('Back only closes it, and it can be left', { skip }, async () => {
   const page = await openTour();
   await page.evaluate(() => history.back());
   await page.waitForSelector('.tour', { state: 'detached' });
@@ -151,21 +152,19 @@ test('Back before any tap only closes it, and it can be left', { skip }, async (
   await page.context().close();
 });
 
-test('on a full phone, where it could not be remembered, it does not open', { skip }, async () => {
-  const page = await openApp(chrome, {
-    isTourSeen: false,
-    onStart: () => {
-      Storage.prototype.setItem = () => {
-        throw new DOMException('full', 'QuotaExceededError');
-      };
-    },
+for (const [theme, width] of [
+  ['light', 320],
+  ['dark', 390],
+]) {
+  test(`"New here?" is accessible and fits, ${theme}, ${width} px`, { skip }, async () => {
+    const page = await openApp(chrome, { theme, width, textSize: 'large' });
+    await page.waitForSelector('.new-here');
+    await page.evaluate(String(axeSource));
+    assert.deepEqual(await page.evaluate(accessibilityFaults), []);
+    assert.deepEqual(await page.evaluate(sidewaysOverflow), []);
+    await page.context().close();
   });
-  await page.waitForSelector('.demo-banner');
-  assert.equal(await page.locator('.tour').count(), 0);
-  await page.click('[data-action="take-tour"]');
-  await page.waitForSelector('.tour h1'); // but it can be asked for
-  await page.context().close();
-});
+}
 
 test('the focus stays in it, and Back turns the cards, then closes it', { skip }, async () => {
   const page = await openTour();
@@ -183,6 +182,6 @@ test('the focus stays in it, and Back turns the cards, then closes it', { skip }
   await page.waitForSelector('.tour', { state: 'detached' });
   await page.reload();
   await page.waitForSelector('.demo-banner');
-  assert.equal(await page.locator('.tour').count(), 0, 'it does not open by itself again');
+  assert.equal(await page.locator('.tour').count(), 0, 'it does not open by itself');
   await page.context().close();
 });

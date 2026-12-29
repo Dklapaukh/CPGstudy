@@ -1,6 +1,6 @@
 /*
  * The walkthrough's cards (feature 60, docs/walkthrough.md): the words and picture of each, in
- * order, and when it opens by itself. Pure: the pictures are made by scripts/tour-pictures.js and
+ * order. Pure: the pictures are made by scripts/tour-pictures.js and
  * drawn by views/tourView.js. Depends on nothing.
  */
 export const TOUR_PICTURE_FOLDER = 'icons/tour';
@@ -86,11 +86,3 @@ export const tourCards = ({ guidelineCount, isAppOffered }) => [
   ...featureCards(guidelineCount),
   lastCard(isAppOffered),
 ];
-
-/**
- * True when the walkthrough opens by itself: on the demo's own first screen, once on a phone, and
- * never in the installed app (an iPhone's shares nothing with Safari, so it would show twice), for
- * someone who has signed in here, or after "Not now" to Get the app, as it ends in that ask.
- */
-export const isTourDue = ({ isDemo, address, isSeen, isInstalled, hasSignedIn, saidNotNow }) =>
-  isDemo && !address && !isSeen && !isInstalled && !hasSignedIn && !saidNotNow;

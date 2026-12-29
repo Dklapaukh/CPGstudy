@@ -13,7 +13,6 @@ import { join, resolve } from 'node:path';
 import { serveFolder, launchChrome, newPhone } from './localChrome.js';
 import {
   THEME_STORAGE_KEY,
-  TOUR_SEEN_KEY,
   INSTALL_RECORD_KEY,
   SUPABASE_SESSION_KEY,
   STORAGE_KEY,
@@ -273,7 +272,6 @@ async function takePicture({ browser, origin, maker }, picture, theme, folder) {
   );
   const kept = {
     [THEME_STORAGE_KEY]: theme,
-    [TOUR_SEEN_KEY]: '1',
     [INSTALL_RECORD_KEY]: JSON.stringify({ shown: true }),
     ...(isAccount ? accountStorage() : {}),
   };

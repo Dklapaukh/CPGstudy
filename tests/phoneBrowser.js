@@ -9,7 +9,6 @@ import {
   THEME_STORAGE_KEY,
   TEXT_SIZE_STORAGE_KEY,
   ANSWER_BY_STORAGE_KEY,
-  TOUR_SEEN_KEY,
 } from '../src/constants.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -64,7 +63,7 @@ function prepare({ saved, seed, day }) {
 
 /**
  * The app just opened on a fresh phone, as Playwright's page. `theme`, `textSize` and `answerBy` are
- * the saved settings; `isTourSeen` false lets the walkthrough open; `isStill` asks for reduced motion; `onStart` also runs in the page first.
+ * the saved settings; `isStill` asks for reduced motion; `onStart` also runs in the page first.
  */
 export async function openApp({ browser, origin }, options = {}) {
   const { theme = 'light', textSize = 'default', answerBy = 'tapping', width, isStill } = options;
@@ -80,7 +79,6 @@ export async function openApp({ browser, origin }, options = {}) {
     [THEME_STORAGE_KEY]: theme,
     [TEXT_SIZE_STORAGE_KEY]: textSize,
     [ANSWER_BY_STORAGE_KEY]: answerBy,
-    ...(options.isTourSeen === false ? {} : { [TOUR_SEEN_KEY]: '1' }),
   };
   await phone.addInitScript(prepare, { saved, seed: SEED, day: FIXED_DAY });
   if (options.onStart) await phone.addInitScript(options.onStart);

@@ -4,10 +4,9 @@ Nine cards that show a newcomer what the app does, over the demo: a real screen 
 
 ## How it works
 
-- **Opens by itself once on a phone**, over the demo's first screen (`isTourDue` in `src/tourCards.js`). Not on a link to one guideline
-  or screen (it then waits for a visit without one), a crewmate's sign-up link, in the installed app, where someone has signed in
-  before, or after "Not now" to Get the app. It counts as seen from the moment it opens, so one left part way does not come back.
-- **"Take the tour"**, by "You're in the demo" on every tab, opens it again at any time.
+- **Opens only when asked for** (WT-H): "New here? See what the app can do." with **Take the tour**, above the demo's green banner on every tab, until
+  it has been taken on that phone (`tourTaken` in the install record, `src/installState.js`). It is not there in the installed app or after "Not
+  now", as that person has seen what the app is; from then on there is a "Take the tour" link by "You're in the demo".
 - **The cards:** guidelines and search, medicine flashcards, Guideline quiz and Medicine test, Draw up the dose, verbal scenarios, the
   Skill tracker, the streak, mentoring, then "Only you can see your scores" with Get the app.
 - **Moving:** Next, Back (from the second card), a swipe sideways, or the phone's Back, which goes back a card and then closes it. Each
@@ -16,9 +15,8 @@ Nine cards that show a newcomer what the app does, over the demo: a real screen 
 - **The last button** opens Get the app, or says "Make an account" once the app is installed or "Not now" was tapped (GA-F).
 - **Screens:** fills a phone; the picture gives way to the words on a small one, and sits beside them on its side; a card in the middle of a
   tablet or computer. It is a modal dialog: the focus stays in it, starts at each title, and returns to "Take the tour".
-- **Storage full or blocked:** it does not open by itself, as that could not be remembered.
 - **Known:** after a reload part way through, it is closed and the first press of the phone's Back does nothing to be seen, as it clears the
-  steps the cards left. Back on the first card closes it (or, in some browsers before any tap, leaves the site).
+  steps the cards left. Back on the first card closes it.
 
 ## The pictures
 
@@ -34,9 +32,9 @@ runs, so they are right on the day they are taken; retake them after a guideline
 
 ## Files
 
-`src/tourCards.js` (pure: words, order, when it is due), `src/tour.js` (opening, moving, closing), `src/views/tourView.js` (markup),
-`styles/tour.css`, `scripts/tour-pictures.js`. Tests: `tests/tour.test.js`, `tests/tourInChrome.test.js`. Test pages and
-`scripts/screenshots.js` start with it already seen (`TOUR_SEEN_KEY`).
+`src/tourCards.js` (pure: words, order), `src/tour.js` (opening, moving, closing), `src/views/tourView.js` (markup),
+`styles/tour.css`, `scripts/tour-pictures.js`. Tests: `tests/tour.test.js`, `tests/tourInChrome.test.js`.
+"New here?" is drawn by `src/views/demoBanner.js`.
 
 ## Decisions
 
@@ -44,12 +42,15 @@ runs, so they are right on the day they are taken; retake them after a guideline
   the website for the first time? Then presumably give the install instructions at the end". He chose welcome cards.
 - WT-B (owner, 29 Dec 2026, look A of three pictures): real screens on top, words below; "but Include the skill tracker as a screen and
   anki style cards for medicines. Up to 10 cards is fine. I don't expect 10 now but the point is we don't need a super short number".
-- WT-C (owner, 29 Dec 2026, "2a"): Skip and "Look around the demo first" just close it; it does not open by itself again, and the Get the app
+- WT-C (owner, 29 Dec 2026, "2a"): Skip and "Look around the demo first" just close it, and the Get the app
   banner stays. "Not now" on Get the app still means never ask again (GA-F).
 - WT-D (Claude): one idea a card, so nine; the streak and mentoring are apart, as one picture could not show both.
-- WT-E (Claude): someone who saw the demo before this feature gets it once too, on their next visit.
+- WT-E: replaced by WT-H.
 - WT-G (owner, 29 Dec 2026, after the preview: "works"): "the amount of text can be reduced. Medicine flashcards don't need to mention the mountain
   just say something about evidence based spaced repetition like anki". Claude: one or two short sentences a card.
+- WT-H (owner, 29 Dec 2026): "it does open immediately which probably shouldnt happen", then "Only when they choose it. First-time visitors see the
+  demo with a clear "New here? Take the tour" button at the top." Rejected: by itself after a short look around. Claude: once taken it
+  shrinks to a link.
 - WT-F (Claude): it says "quiz scores", as whoever runs a verbal scenario with you knows how that went (MV-U).
 
 Rejected: a guide over the live demo, and bold posters with drawings (the other two looks).

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { fakeToken } from './fakeToken.js';
-import { SUPABASE_URL, INSTALL_RECORD_KEY, TOUR_SEEN_KEY } from '../src/constants.js';
+import { SUPABASE_URL, INSTALL_RECORD_KEY } from '../src/constants.js';
 
 const LONG_WAIT_MS = 10000;
 
@@ -22,7 +22,7 @@ export const reply = (status, body, serverTime) => ({
  * 'editor.html'); `storage` is put in localStorage before the app starts; `other(address,
  * options)` may answer any request that is not to Supabase (it returns undefined to pass).
  * The Get the app screen counts as shown already, unless `installRecord` says otherwise (feature
- * 40), and the walkthrough too, unless `isTourSeen` is false (feature 60); `phone` is { userAgent, maxTouchPoints, standalone } for a phone rather than a computer.
+ * 40); `phone` is { userAgent, maxTouchPoints, standalone } for a phone rather than a computer.
  */
 export function startFakeBrowser({
   url,
@@ -31,14 +31,12 @@ export function startFakeBrowser({
   page = 'index.html',
   other,
   installRecord = { shown: true },
-  isTourSeen = true,
   phone = {},
 }) {
   const html = readFileSync(page, 'utf8').replace(/<script[^>]*><\/script>/, '');
   const dom = new JSDOM(html, { url, pretendToBeVisual: true });
   dom.window.scrollTo = () => {};
   dom.window.localStorage.setItem(INSTALL_RECORD_KEY, JSON.stringify(installRecord));
-  if (isTourSeen) dom.window.localStorage.setItem(TOUR_SEEN_KEY, '1');
   Object.entries(phone).forEach(([name, value]) =>
     Object.defineProperty(dom.window.navigator, name, { value, configurable: true }),
   );

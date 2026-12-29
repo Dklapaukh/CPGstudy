@@ -293,6 +293,33 @@ html:has(.tour[open]) {
   }
 }
 /* "Take the tour", beside the demo's notice. */
+/* "New here?" above the demo's banner (WT-H). */
+.new-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.75rem 0.75rem 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--colour-green);
+  border-radius: var(--radius-card);
+  background: var(--colour-surface);
+}
+.new-here h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.new-here p {
+  margin: 0.1rem 0 0;
+  font-size: 0.95rem;
+}
+.new-here .button {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
 .demo-notice__tour {
   min-height: 44px;
   padding: 0 0.5rem;

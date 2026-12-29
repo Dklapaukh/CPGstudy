@@ -6,8 +6,8 @@ name, icon and address when the app is added, so installs made before feature 39
 ## How it works
 
 - **The demo's banner** (every tab, banner A): the icon, "Get the app, free", "Only you can see your scores" (MV-U), and "I already have an
-  account"; under it "You're in the demo: nothing you mark is kept." and "Take the tour".
-- **The walkthrough** (feature 60, `docs/walkthrough.md`) opens over the demo on a first visit and ends in the same Get the app, or
+  account"; under it "You're in the demo: nothing you mark is kept." and, once the walkthrough has been taken, "Take the tour".
+- **The walkthrough** (feature 60, `docs/walkthrough.md`) is offered above the banner to newcomers ("New here?") and ends in the same Get the app, or
   Make an account once installed or after "Not now" (`openAppOffer` in `src/getTheApp.js`, `isAppOffered` in `src/installState.js`). Skipping it is not a "Not now".
 - **Android and computers:** Get the app makes the account first ("Step 1 of 2"), then the Install
   screen ("Step 2 of 2") has one Install button, which opens the browser's own question. Then

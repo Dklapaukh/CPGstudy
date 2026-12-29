@@ -15,7 +15,7 @@
 import { readFile, mkdir, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { serveFolder, launchChrome, newPhone } from './localChrome.js';
-import { THEME_STORAGE_KEY, TOUR_SEEN_KEY } from '../src/constants.js';
+import { THEME_STORAGE_KEY } from '../src/constants.js';
 
 const PHONE = { width: 390, height: 844 };
 const PIXEL_RATIO = 2;
@@ -41,11 +41,8 @@ function parseShot(text) {
 async function takeShot(browser, origin, shot, theme, outDir, fullPage, query = '') {
   const context = await newPhone(browser, { viewport: PHONE, deviceScaleFactor: PIXEL_RATIO });
   await context.addInitScript(
-    ([themeKey, value, seenKey]) => {
-      localStorage.setItem(themeKey, value);
-      localStorage.setItem(seenKey, '1'); // the walkthrough would cover the screen
-    },
-    [THEME_STORAGE_KEY, theme, TOUR_SEEN_KEY],
+    ([themeKey, value]) => localStorage.setItem(themeKey, value),
+    [THEME_STORAGE_KEY, theme],
   );
   const page = await context.newPage();
   await page.goto(`${origin}/index.html${query ? `?${query}` : ''}`);

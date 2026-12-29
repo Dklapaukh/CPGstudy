@@ -165,13 +165,12 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
-From the owner's preview check (29 Dec 2026):
+From the owner's preview check (29 Dec 2026), answered the same day:
 
-- **Walkthrough:** "it does open immediately which probably shouldnt happen". When should it open?
-- **Notifications:** "Can we make notifications default to on?" The kinds are on by themselves once a phone allows them; a phone allows them only after
-  a tap and its own question, so the app has to ask. Where?
-- **Guideline quiz:** "I may have misunderstood the guideline quiz questions, shouldnt it just give the option for every situation where its called
-  for?" This would replace GQ-B's leaving out: tick every situation, or accept any right one? What about the arguable ones?
+- Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app. Guideline quiz: tick
+  every situation the action is called for. The release waits for the first two; the quiz goes in the one after.
+- Still to answer: the quiz questions marked "Judgement". A (Claude's pick): leave them out. B: bring them back by Claude's reading, and the
+  owner checks each.
 
 Later, no answer needed yet:
 
@@ -188,8 +187,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **90.** Checked on the preview, 29 Dec 2026: the walkthrough "works" and scenario run notifications "worked". To answer: the questions in 8.3 on when
-    the walkthrough opens, notifications and the Guideline quiz. Then say "release", with your yes to the live database change.
+- **90.** Checked on the preview, 29 Dec 2026: the walkthrough "works" and scenario run notifications "worked". The release waits for the
+    question that turns notifications on (8.3). Then say "release", with your yes to the live database change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).

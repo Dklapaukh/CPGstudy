@@ -1,13 +1,13 @@
 /*
- * The walkthrough (feature 60, docs/walkthrough.md): when it opens by itself, its cards, and the
+ * The walkthrough (feature 60, docs/walkthrough.md): its cards, where it is offered, and the
  * whole app in a simulated browser (jsdom): moving, the phone's Back, Skip and its last button.
  */
 import { test, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { startFakeBrowser, fakeAccountDatabase } from './fakeSupabaseBrowser.js';
-import { tourCards, isTourDue, TOUR_PICTURE_FOLDER } from '../src/tourCards.js';
-import { TOUR_SEEN_KEY, INSTALL_RECORD_KEY } from '../src/constants.js';
+import { tourCards, TOUR_PICTURE_FOLDER } from '../src/tourCards.js';
+import { INSTALL_RECORD_KEY } from '../src/constants.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const COUNT = tourCards({ guidelineCount: 180, isAppOffered: true }).length;
@@ -34,7 +34,6 @@ before(() => {
   ({ $, click, dom } = startFakeBrowser({
     url: 'https://example.test/',
     answer: fakeAccountDatabase([]).answer,
-    isTourSeen: false,
     installRecord: {},
   }));
 });
@@ -43,30 +42,6 @@ beforeEach(async () => {
 });
 
 /* ---------- Pure ---------- */
-
-const FIRST_VISIT = {
-  isDemo: true,
-  address: '',
-  isSeen: false,
-  isInstalled: false,
-  hasSignedIn: false,
-  saidNotNow: false,
-};
-
-test('it is due once, on the demo’s own first screen in a browser', () => {
-  assert.equal(isTourDue(FIRST_VISIT), true);
-  const others = [
-    { isDemo: false },
-    { address: '#cpg-1-14' },
-    { isSeen: true },
-    { isInstalled: true },
-    { hasSignedIn: true },
-    { saidNotNow: true },
-  ];
-  others.forEach((change) =>
-    assert.equal(isTourDue({ ...FIRST_VISIT, ...change }), false, JSON.stringify(change)),
-  );
-});
 
 test('every card before the last has its picture, in light and dark, and says what it shows', () => {
   const cards = tourCards({ guidelineCount: 180, isAppOffered: true });
@@ -88,16 +63,28 @@ test('its words keep to Get the app’s: never Download, and nothing on shift re
 
 /* ---------- In the app ---------- */
 
-test('a first visit opens it over the demo, and it is remembered at once', async () => {
+test('a first visit offers it above the banner, and it opens only when asked for', async () => {
   await import('../src/main.js');
   ({ noteInstall } = await import('../src/installState.js'));
   await sleep(50);
+  assert.equal($('.tour'), null, 'it does not open by itself (WT-H)');
+  assert.match($('.new-here').textContent, /New here\?/);
+  assert.equal($('.demo-notice__tour'), null, 'offered in one place at a time');
+  await takeTheTour();
   assert.equal(title(), 'Every guideline, quick to find');
   assert.match($('.tour').textContent, /All 180 pages/);
-  assert.equal(localStorage.getItem(TOUR_SEEN_KEY), '1');
   assert.equal(document.activeElement, $('.tour h1'), 'its title is read out');
   assert.equal($('.tour [data-tour="back"]'), null, 'no Back on the first card');
   assert.ok($('.demo-banner'), 'the demo is under it');
+});
+
+test('once taken, a link by "You’re in the demo" opens it again', async () => {
+  dom.window.location.hash = '#activities';
+  await sleep(40);
+  dom.window.location.hash = '#';
+  await sleep(40);
+  assert.equal($('.new-here'), null);
+  assert.ok($('.demo-notice__tour'));
 });
 
 test('Skip closes it and leaves the Get the app banner; it answers nothing', async () => {
@@ -145,7 +132,8 @@ test('another screen opened under it puts it away', async () => {
   assert.ok($('.activity-row'));
   await phoneBack();
   await sleep(100); // past the step it left behind
-  assert.equal(dom.window.history.state.place, 0, 'Back returns to the demo’s first screen');
+  assert.ok($('.demo-banner'), 'Back returns to the demo');
+  assert.equal($('.activity-row'), null);
 });
 
 test('the last card leads into Get the app; Back returns to the demo', async () => {

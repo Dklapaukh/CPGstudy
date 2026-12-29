@@ -1,50 +1,23 @@
 /*
  * The walkthrough (feature 60, docs/walkthrough.md): cards that show a newcomer what the app does.
- * Opens by itself once, on a first visit to the demo, and from "Take the tour" on the demo. Each
+ * Opens only from "Take the tour" on the demo (WT-H). Each
  * card is a layer (screenTrail.js), so the phone's Back goes back a card, then closes it.
- * Depends on tourCards.js, views/tourView.js, screenTrail.js, getTheApp.js, installState.js,
- * streakState.js, state.js, guidelines.js and constants.js.
+ * Depends on tourCards.js, views/tourView.js, screenTrail.js, getTheApp.js, installState.js and
+ * guidelines.js.
  */
-import { tourCards, isTourDue } from './tourCards.js';
+import { tourCards } from './tourCards.js';
 import { newTourDialog, drawTourCard, fetchPicture } from './views/tourView.js';
 import { openLayer, closeLayer } from './screenTrail.js';
 import { openAppOffer } from './getTheApp.js';
-import { installRecord, isAppInstalled, isAppOffered } from './installState.js';
-import { isDemoTracker } from './streakState.js';
-import { hasSignedInBefore } from './state.js';
+import { isAppOffered, noteInstall } from './installState.js';
 import { guidelines } from './guidelines.js';
-import { TOUR_SEEN_KEY } from './constants.js';
 
 const SWIPE_PX = 50; // a finger moved this far sideways changes the card
 const EDGE_PX = 24; // a swipe from the screen's edge is the phone's own Back
 
 let tour = null; // while open: { dialog, cards, index, isStepping }
-let isSeenThisVisit = false; // holds where the browser blocks storage
 
 const layerName = (index) => `tour-${index}`;
-
-/** True when the walkthrough has opened by itself on this phone. */
-function isSeen() {
-  try {
-    return isSeenThisVisit || localStorage.getItem(TOUR_SEEN_KEY) !== null;
-  } catch {
-    return true; // storage blocked: never opened by itself, as it could not be remembered
-  }
-}
-
-/**
- * Remembers that it has opened, from the start, so one left part way does not come back. Returns
- * whether the phone kept that.
- */
-function noteSeen() {
-  isSeenThisVisit = true;
-  try {
-    localStorage.setItem(TOUR_SEEN_KEY, '1');
-    return true;
-  } catch {
-    return false; // storage full or blocked
-  }
-}
 
 /** Draws the card at `index`. */
 function showCard(index) {
@@ -159,7 +132,7 @@ function listenTo(dialog) {
 /** Opens the walkthrough at its first card. */
 function openTour() {
   if (tour) return;
-  noteSeen();
+  noteInstall({ tourTaken: true }); // the demo's "New here?" has done its job
   const dialog = newTourDialog();
   const cards = tourCards({ guidelineCount: guidelines.length, isAppOffered: isAppOffered() });
   tour = { dialog, cards, index: 0, isStepping: false };
@@ -171,20 +144,6 @@ function openTour() {
   showCard(0);
   openLayer(layerName(0), putAway);
   window.addEventListener('hashchange', putAway); // another screen was opened under it
-}
-
-/** Opens the walkthrough by itself when it is due (isTourDue). Call once, after the first screen. */
-export function openTourWhenDue() {
-  const isDue = isTourDue({
-    isDemo: isDemoTracker(),
-    address: location.hash,
-    isSeen: isSeen(),
-    isInstalled: isAppInstalled(),
-    hasSignedIn: hasSignedInBefore(),
-    saidNotNow: installRecord().notNow === true,
-  });
-  // Only when that is kept, or on a full phone it would open on every visit.
-  if (isDue && noteSeen()) openTour();
 }
 
 export const tourClicks = { 'take-tour': openTour };
