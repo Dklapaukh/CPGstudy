@@ -42,6 +42,7 @@ import { startWithSupabase } from './accountEvents.js';
 import { endPushIfSignedOut } from './supabaseAuth.js';
 import { loadMentorsOnce } from './mentorEvents.js';
 import { startGetTheApp, openSignupLink } from './getTheApp.js';
+import { openTourWhenDue } from './tour.js';
 import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncSkillChecks } from './skillsEvents.js';
 import { checkThisPhone } from './reminderState.js';
@@ -205,10 +206,12 @@ function openFirstScreen() {
     checkThisPhone(() => {}); // the reminder still reaches this phone (GD-46)
     checkNoticePhone(); // and so do notifications about jobs and debriefs (feature 41)
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
+    openTourWhenDue(); // the demo again, first opened by a link to one screen
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());
   } else {
     openDemo(true); // first visit: the demo tracker, with its Get the app button, on any linked screen
+    openTourWhenDue();
   }
 }
 

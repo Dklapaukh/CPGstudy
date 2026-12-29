@@ -92,6 +92,9 @@ test('version.json matches the content and lists every file the app loads', () =
     ...folderFiles('src/mentoring'),
     // The skill pictures (SK-AX), so they show offline and update with the app.
     ...readdirSync('icons/skills').map((name) => `icons/skills/${name}`),
+    // The walkthrough's look and pictures (feature 60), so it works with no signal.
+    'styles/tour.css',
+    ...readdirSync('icons/tour').map((name) => `icons/tour/${name}`),
     'icons/icon-192.png', // the app's icon on the Get the app screens
   ];
   assert.deepEqual([...published.files].sort(), appFiles.sort());

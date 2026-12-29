@@ -13,6 +13,7 @@ before(() => {
   ({ $ } = startFakeBrowser({
     url: 'https://example.test/#cpg-1-14',
     answer: fakeAccountDatabase([]).answer,
+    isTourSeen: false,
   }));
 });
 
@@ -22,4 +23,5 @@ test('a shared guideline link opens that guideline on a first visit, in the demo
   assert.ok($('.guideline-body'), 'the guideline is showing');
   assert.match($('#app').textContent, /Care During the Last Days of Life/);
   assert.equal(location.hash, '#cpg-1-14', 'the address keeps the link');
+  assert.equal($('.tour'), null, 'the walkthrough does not cover it (feature 60)');
 });

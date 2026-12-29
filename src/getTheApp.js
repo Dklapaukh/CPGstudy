@@ -22,7 +22,7 @@ import {
   canAskToInstall,
   askBrowserToInstall,
   installRecord,
-  isAppInstalled,
+  isAppOffered,
   noteInstall,
   isOfferDue,
   listenForInstall,
@@ -94,6 +94,12 @@ function openGetTheApp() {
   else showOverTracker(showSignup); // the account first, then installing
 }
 
+/** From the demo: Get the app, or Make an account where that is done or was told "Not now". */
+export function openAppOffer() {
+  if (isAppOffered()) openGetTheApp();
+  else showOverTracker(showSignup);
+}
+
 /**
  * The demo keeps nothing, so what is only worth keeping asks for an account instead (GA-L).
  * `question` says what needs one; yes opens Get the app, or Make an account where that is done.
@@ -106,9 +112,7 @@ export async function offerAccount(question) {
     goLabel: 'Make an account',
     isOffer: true,
   });
-  if (!isMaking) return;
-  if (isAppInstalled() || installRecord().notNow) showOverTracker(showSignup);
-  else openGetTheApp();
+  if (isMaking) openAppOffer();
 }
 
 /** A crewmate's sign-up link (?signup): the guide first on an iPhone or iPad, else the form. */
