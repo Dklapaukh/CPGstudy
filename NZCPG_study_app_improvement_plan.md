@@ -169,8 +169,10 @@ From the owner's preview check (29 Dec 2026), answered the same day:
 
 - Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
   every situation the action is called for. The release waits for the first two; the quiz goes in the one after.
-- Still to answer: the quiz questions marked "Judgement". A (Claude's pick): leave them out. B: bring them back by Claude's reading, and the
-  owner checks each.
+- The 27 quiz questions marked "Judgement": "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
+  mild to moderate only ("the implication is that in severe bronchiolitis a child can't swallow oral paracetamol"); single shocks every two
+  minutes, VF or VT and torsades ("i agree with you"); place an SGA in a newborn, under 60 only ("you wouldn't use an sga for a heart rate of
+  60-100"). The other 24 wait for his check of Claude's list.
 
 Later, no answer needed yet:
 
