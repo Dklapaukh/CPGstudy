@@ -5,6 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
+- 2026-12-29: The installed app offers notifications once, just after signing in, or as it next opens for people already signed in (NT-H,
+  `docs/notifications.md`). The phone's Back works after signing in from the demo.
 - 2026-12-29: A walkthrough of the app, offered at the top of the demo ("New here? Take the tour"): nine cards with real screens, ending in Get the
   app (feature 60, WT-H, `docs/walkthrough.md`).
 - 2026-12-29: The walkthrough's cards say about half as much, and the flashcards card names spaced repetition (WT-G).

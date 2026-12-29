@@ -2,7 +2,7 @@
  * The Get the app screens (feature 40, docs/get-the-app.md): opening them from the demo, sign-in,
  * a crewmate's sign-up link, Settings or by themselves once after signing in; and leaving them.
  * Depends on state.js, navigation.js, screenTrail.js, installState.js, installGuide.js,
- * views/getTheAppView.js and constants.js.
+ * noticeAsk.js, views/getTheAppView.js and constants.js.
  */
 import { state } from './state.js';
 import {
@@ -29,6 +29,7 @@ import {
 } from './installState.js';
 import { installScreenFor, comesBeforeAccount, INSTALL_SCREEN } from './installGuide.js';
 import { openedFromHomeScreen } from './pushSetup.js';
+import { askNoticesWhenDue } from './noticeAsk.js';
 import { renderGetTheApp, isGetTheAppShowing, showCopied } from './views/getTheAppView.js';
 import { SCREEN, INSTALL_WAIT_MS, MESSAGES } from './constants.js';
 
@@ -125,10 +126,13 @@ export function openSignupLink() {
 
 /**
  * Opens the tracker of the account just signed in to, with the Get the app screen first when it has
- * not been shown on this phone. `keepAddress` as for enterTracker.
+ * not been shown on this phone, or in the installed app the one offering notifications (NT-H). `keepAddress` as for enterTracker.
  */
 export function enterAfterSignIn({ isNewAccount = false, keepAddress = false } = {}) {
-  const enter = () => enterTracker(keepAddress);
+  const enter = () => {
+    enterTracker(keepAddress);
+    askNoticesWhenDue();
+  };
   if (!isOfferDue()) {
     enter();
     return;

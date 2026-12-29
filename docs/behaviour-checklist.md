@@ -109,6 +109,10 @@ unless marked "by hand". `tests/app.test.js` drives the screens signed in to a s
   new-medicines setting (Quiz settings) changes the count; Practice level EMT hides Adenosine and Fentanyl from
   the practice list and shows Adrenaline's asthma dose with its IV lines greyed under "ICP and
   CCP". The overview shows "X of Y mastered". Layout on a phone (by hand).
+- **Offering notifications (NT-H, `tests/noticeAsk.test.js`, `tests/noticeAskOpening.test.js`):** once per account on each phone, in the installed
+  app only, after a sign-in or as it opens on Guidelines or Activities; not over a link, a round, a form or another question, nor where
+  notifications are allowed, blocked or turned off. Turn on asks the phone and turns on every kind, not the reminder; Not now and Back never
+  ask again; a yes with no signal is finished at the next opening. By hand: the phone's own question on an iPhone and an Android phone.
 - **Walkthrough (feature 60, `tests/tour.test.js`, `tests/tourInChrome.test.js`):** never opens by itself: "New here?" above the demo's banner
   offers it until it is taken, then a link by "You're in the demo" (not in the installed app or after "Not now"). Next, Back, a swipe and the phone's Back turn the
   cards; Skip and Escape close it and leave the Get the app banner; the last card opens Get the app, or Make an account.

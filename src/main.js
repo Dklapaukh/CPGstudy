@@ -46,6 +46,7 @@ import { rereadMentoring, readMentoringAhead } from './mentoring/screen.js';
 import { syncSkillChecks } from './skillsEvents.js';
 import { checkThisPhone } from './reminderState.js';
 import { checkNoticePhone } from './noticeState.js';
+import { askNoticesWhenDue } from './noticeAsk.js';
 import { syncDebriefs, debriefsNeedingPatient, lateDebriefs } from './debriefState.js';
 import { syncSharedJobs, waitingJobs, linkedChanges, declinedJobs } from './sharedJobsState.js';
 import { syncRunOffers, listenForRuns } from './runOffers.js';
@@ -205,6 +206,7 @@ function openFirstScreen() {
     checkThisPhone(() => {}); // the reminder still reaches this phone (GD-46)
     checkNoticePhone(); // and so do notifications about jobs and debriefs (feature 41)
     readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
+    askNoticesWhenDue(); // once, for someone who signed in before the app asked (NT-H)
   } else if (hasSignedInBefore()) {
     showLogin(takeSignInMessage());
   } else {

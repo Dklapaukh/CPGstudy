@@ -117,6 +117,7 @@ How each part works, one file each in `docs/`.
 | `scripts/pdfPages.js`, `pdfContent.js`, `pdfRows.js`, `pdfTables.js`                         | Converter from the PDF to content blocks.                                                           |
 | `scripts/contentCheck.js`                                                                    | Refuses content with unexpected markup.                                                             |
 | `src/tour.js`, `src/tourCards.js`, `src/views/tourView.js`, `styles/tour.css`, `icons/tour/` | The walkthrough; `scripts/tour-pictures.js` retakes its pictures.                                   |
+| `src/noticeAsk.js`, `src/views/noticeAskView.js`                                             | The screen that offers notifications once on the installed app.                                     |
 | `src/situationAnswers.js`, `content/shared-situation-actions.js`                             | Guideline quiz: actions right for more than one situation, by rule and from a list checked by hand. |
 | `scripts/situationChecks.js`, `content/situation-questions-checked.json`                     | Finds situation questions nobody has checked after a PDF update; `--record` saves the checked ones. |
 | `scripts/contentUpdate.js`, `scripts/build-guidelines.js`                                    | Merges a rebuilt PDF into `content/guidelines.js` and writes the report.                            |

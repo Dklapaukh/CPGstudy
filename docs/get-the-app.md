@@ -18,7 +18,7 @@ name, icon and address when the app is added, so installs made before feature 39
 - **Inside Facebook, Instagram and similar**, and in iPhone browsers other than Safari and Chrome: "Open
   this page in Safari" (Chrome on Android), with a button that copies the address.
 - **After signing in**, the screen shows by itself once on a phone, unless the app is installed or "Not
-  now" was ever tapped.
+  now" was ever tapped. The installed app offers notifications there instead (NT-H, `docs/notifications.md`).
 - **A crewmate's sign-up link** (`?signup`) opens the guide first on an iPhone or iPad (or "Open this page
   in Safari" inside another app), then Make an account after "Not now"; elsewhere Make an account at once.
 - **What the demo asks an account for (GA-L):** saving a skills-log entry, Learn next and Mentoring. Tapping one asks "… needs an

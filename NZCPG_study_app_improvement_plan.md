@@ -167,7 +167,7 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 
 From the owner's preview check (29 Dec 2026), answered the same day:
 
-- Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app. Guideline quiz: tick
+- Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
   every situation the action is called for. The release waits for the first two; the quiz goes in the one after.
 - Still to answer: the quiz questions marked "Judgement". A (Claude's pick): leave them out. B: bring them back by Claude's reading, and the
   owner checks each.
@@ -187,8 +187,9 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **90.** Checked on the preview, 29 Dec 2026: the walkthrough "works" and scenario run notifications "worked". The release waits for the
-    question that turns notifications on (8.3). Then say "release", with your yes to the live database change.
+- **90.** On the preview, changed since you checked it (29 Dec 2026): (a) in a private window, "New here? Take the tour" is at the top and the
+    walkthrough opens only from it; (b) if you can, on a phone that has never allowed the preview's notifications: open the installed preview,
+    signed in; it offers them once. Then say "release", with your yes to the live database change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).

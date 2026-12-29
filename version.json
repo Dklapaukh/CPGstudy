@@ -286,6 +286,8 @@
     "icons/tour/skills-dark.webp",
     "icons/tour/skills-light.webp",
     "icons/tour/streak-dark.webp",
-    "icons/tour/streak-light.webp"
+    "icons/tour/streak-light.webp",
+    "src/noticeAsk.js",
+    "src/views/noticeAskView.js"
   ]
 }
