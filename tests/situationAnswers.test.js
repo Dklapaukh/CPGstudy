@@ -36,6 +36,7 @@ const sharedTexts = (quizzed) =>
 
 test('an action that is right for another situation too is not asked about', () => {
   const removed = [
+    ['2.1', 'Follow the patient’s asthma action plan'],
     ['2.1', 'Administer an oral steroid'],
     ['2.1', 'Administer a steroid'],
     ['2.1', 'Administer magnesium IV'],
@@ -46,10 +47,15 @@ test('an action that is right for another situation too is not asked about', () 
     ['2.2', 'Administer a steroid'],
     ['2.2', 'Administer magnesium IV'],
     ['2.7', 'Administer prednisolone syrup PO'],
+    ['3.8', 'Administer 300 mg of amiodarone IV'],
+    ['3.8', 'Administer a further 150 mg of amiodarone IV'],
     ['3.8', 'Cardiovert'],
     ['3.8', 'Administer a ‘dissociative dose‘ of ketamine'],
     ['4.18', 'Administer 1 g cefazolin IV'],
+    ['2.2', 'Follow the patient’s COPD action plan'],
+    ['7.3', 'Clamp and cut the cord at 2-3 minutes'],
     ['7.3', 'Titrate oxygen flow'],
+    ['11.1', 'Assess for signs or symptoms of hypothermia'],
     ['11.3', 'Cool the patient'],
     ['11.3', 'Administer 0.9% sodium chloride IV:'],
     ['5.1', 'Administer midazolam if droperidol is ineffective'],
@@ -74,8 +80,9 @@ test('an action that is right for one situation only is still asked about', () =
     ['3.4', 'Administer 300 mg of clopidogrel PO'],
     ['3.4', 'Administer 75 mg of clopidogrel PO'],
     ['3.4', 'Do not administer enoxaparin IV'],
-    ['3.8', 'Administer 300 mg of amiodarone IV'],
+    ['3.8', 'Administer 10 mmol (2.5 g) of magnesium IV'],
     ['3.14', 'If in VF or VT after six shocks'],
+    ['11.1', 'Assess for signs or symptoms of aspiration'],
     ['11.3', 'Administer 0.9% sodium chloride IV if the patient has moderate hyperthermia'],
     ['12.3', 'Administer tranexamic acid IV'],
   ];

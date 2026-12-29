@@ -37,9 +37,9 @@ const OTHER_TREATMENT_PATTERN =
 const NUMBER_PATTERN = /\d+(?:\.\d+)?/g;
 const ROUTE_PATTERN = /\b(?:IV|IM|IN|IO|PO|SC|SL)\b/g;
 // A line on the checked list still counts after a small rewording: this share of the words of
-// each of the two lines must be in the other. Cardiac Arrest's "after three shocks" is listed and
-// its "after six shocks, … a second dose of amiodarone" is not: they share 0.69.
-const LISTED_WORD_SHARE = 0.75;
+// each of the two lines must be in the other. "Assess for signs or symptoms of hypothermia" is
+// listed (Drowning) and "… of aspiration" is not: they share 0.75.
+const LISTED_WORD_SHARE = 0.8;
 
 const numbersIn = (text) => text.match(NUMBER_PATTERN) || [];
 const routesIn = (text) => text.match(ROUTE_PATTERN) || [];

@@ -19,6 +19,11 @@ export const sharedSituationActions = [
     why: 'Severe asthma gives continuous nebulised salbutamol.',
   },
   {
+    guideline: '2.1',
+    line: 'Follow the patient’s asthma action plan if they have one.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. Listed only under mild to moderate, but a patient with severe asthma can have a plan too.',
+  },
+  {
     guideline: '2.2',
     line: 'Administer bronchodilators using one of the following:',
     why: 'Severe COPD gives nebulised salbutamol with ipratropium, one of the bronchodilators listed.',
@@ -27,6 +32,11 @@ export const sharedSituationActions = [
     guideline: '2.2',
     line: 'Administer further doses of nebulised salbutamol as required.',
     why: 'Severe COPD gives continuous nebulised salbutamol.',
+  },
+  {
+    guideline: '2.2',
+    line: 'Follow the patient’s COPD action plan if they have one.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. Listed only under mild to moderate, but a patient with severe COPD can have a plan too.',
   },
   {
     guideline: '2.3',
@@ -82,6 +92,16 @@ export const sharedSituationActions = [
     guideline: '3.4',
     line: 'Ensure an opiate has been administered IV, and be generous with dosing.',
     why: 'The first actions, for every patient, give an opiate IV for moderate to severe pain.',
+  },
+  {
+    guideline: '3.8',
+    line: 'Administer 300 mg of amiodarone IV over approximately 30 minutes.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. Listed only under not or mildly compromised, but Additional information gives amiodarone for recurrent VT without naming a level of compromise.',
+  },
+  {
+    guideline: '3.8',
+    line: 'Administer a further 150 mg of amiodarone IV over approximately 30 minutes if the patient remains in VT.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. Listed only under not or mildly compromised, but Additional information gives amiodarone for recurrent VT without naming a level of compromise.',
   },
   {
     guideline: '3.10',
@@ -209,6 +229,11 @@ export const sharedSituationActions = [
     why: 'Additional information: consider an ETT whenever ventilation is ineffective.',
   },
   {
+    guideline: '7.3',
+    line: 'Clamp and cut the cord at 2-3 minutes.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. The next two situations clamp the cord at once only if needed for ventilation or CPR, and Additional information gives 2-3 minutes for babies in general.',
+  },
+  {
     guideline: '8.4',
     line: 'Commence transport as soon as possible.',
     why: 'Every patient with eclampsia is transported to an ED.',
@@ -222,6 +247,11 @@ export const sharedSituationActions = [
     guideline: '8.7',
     line: 'Intervene to assist birth.',
     why: 'Every step for shoulder dystocia also intervenes to assist birth.',
+  },
+  {
+    guideline: '11.1',
+    line: 'Assess for signs or symptoms of hypothermia.',
+    why: 'Owner’s decision, 29 Dec 2026: arguable, so left out. Listed only under not in cardiac arrest, but a patient in cardiac arrest from drowning can be hypothermic too.',
   },
   {
     guideline: '11.3',

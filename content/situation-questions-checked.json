@@ -1,7 +1,6 @@
 {
   "2.1": {
     "Mild to moderate asthma": [
-      "Follow the patient’s asthma action plan if they have one.",
       "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators."
     ],
     "Severe asthma": [],
@@ -12,7 +11,6 @@
   },
   "2.2": {
     "Mild to moderate COPD": [
-      "Follow the patient’s COPD action plan if they have one.",
       "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators."
     ],
     "Severe COPD": [
@@ -72,10 +70,7 @@
     ]
   },
   "3.8": {
-    "If the patient is not compromised or is mildly compromised": [
-      "Administer 300 mg of amiodarone IV over approximately 30 minutes.",
-      "Administer a further 150 mg of amiodarone IV over approximately 30 minutes if the patient remains in VT."
-    ],
+    "If the patient is not compromised or is mildly compromised": [],
     "If the patient is moderately compromised or is severely compromised": [],
     "If torsades de pointes is present or has occurred": [
       "Administer 10 mmol (2.5 g) of magnesium IV over approximately 15 minutes and withhold amiodarone. Repeat once if episodes of torsades de pointes continue."
@@ -142,8 +137,7 @@
   "7.3": {
     "Initial actions": ["Move to the appropriate section below at approximately one minute."],
     "If breathing is adequate and the heart rate is greater than or equal to 100/minute": [
-      "Do not provide ventilation.",
-      "Clamp and cut the cord at 2-3 minutes."
+      "Do not provide ventilation."
     ],
     "If breathing is inadequate or the heart rate is 60-100/minute": [
       "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen.",
@@ -187,8 +181,7 @@
     ],
     "If the patient is not in cardiac arrest": [
       "Assess for signs or symptoms of aspiration.",
-      "Assess for signs of injury.",
-      "Assess for signs or symptoms of hypothermia."
+      "Assess for signs of injury."
     ]
   },
   "11.3": {

@@ -34,7 +34,7 @@
   less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
 - "Which situation is this action for?" is not asked when another situation is right too (GQ-B,
-  `src/situationAnswers.js`; 88 questions asked, 107 left out: 54 by rule, 53 by hand). By rule:
+  `src/situationAnswers.js`; 82 questions asked, 113 left out: 54 by rule, 59 by hand). By rule:
   another situation gives the same treatment (GQ-A's test of telling words and medicines, its
   numbers and routes in the other line, "Do not" or "Withhold" on both or neither, and "if … is
   ineffective" not counted); another situation takes it in ("All treatment for severe asthma", "Cardiovert
@@ -120,7 +120,9 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   guideline" in Seizures. Red flags offered as wrong follow the same rule.
 - GQ-B (owner, 29 Dec 2026): "Leave out any 'Which situation is this for?' question with more than
   one right answer. You'd get the list of those removed." All 195 were checked against their
-  guideline's words, then again by a second review; when unsure, left out (Claude). Asthma's magnesium had been marked wrong for
+  guideline's words, then again by a second review; when unsure, left out (Claude).
+  The same day he chose to leave out the last six arguable ones too ("3 a"): the asthma and COPD
+  action plans, VT's two amiodarone doses, the cord at 2-3 minutes, and hypothermia in drowning. Asthma's magnesium had been marked wrong for
   life-threatening asthma, which gets "All treatment for severe asthma". Kept where the line itself
   says what differs, such as "Do not administer midazolam" or clopidogrel 300 mg and 75 mg.
 - GQ-C (Claude, 29 Dec 2026): a guidelines update with a situation question nobody has checked, or
