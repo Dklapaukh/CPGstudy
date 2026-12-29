@@ -254,6 +254,14 @@ html:has(.tour[open]) {
     flex: 1;
     height: max-content;
     margin: auto 0;
+    padding-block: 0.4rem;
+  }
+  .tour__words h1 {
+    font-size: 1.25rem;
+  }
+  .tour__words p {
+    font-size: 0.95rem;
+    line-height: 1.4;
   }
   .tour__foot {
     display: grid;
@@ -266,8 +274,9 @@ html:has(.tour[open]) {
   .tour__dots {
     margin: 0;
   }
+  /* No room for it: Skip does the same. */
   .tour__leave {
-    margin: 0;
+    display: none;
   }
 }
 /* A tablet or computer: a card in the middle. */

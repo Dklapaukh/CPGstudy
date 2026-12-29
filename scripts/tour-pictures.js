@@ -113,7 +113,19 @@ const fillTracker = (page, notes) =>
   }, notes);
 
 const FLASHCARD = 'cpg-14-31|adverse'; // Midazolam, common adverse effects: short, and no dose
-const QUIZZED_GUIDELINE = 'cpg-2-1'; // asthma
+// Exacerbation of Asthma (2.1): the question shown, by the seed that deals it. Its wrong answers
+// have nothing to do with asthma. Taking the pictures stops when the app would ask anything else.
+const QUIZ = {
+  guidelineId: 'cpg-2-1',
+  seed: 4008,
+  prompt: 'Which of these is a red flag in Exacerbation of Asthma?',
+  answer: 'Unable to talk in full sentences.',
+  wrong: [
+    'Altered sensation in the saddle area.',
+    'Associated with a bite wound.',
+    'Urinary retention.',
+  ],
+};
 
 /* ---------- The pictures ---------- */
 
@@ -147,23 +159,31 @@ async function flashcard(page) {
   await scrollToTop(page, '.quiz-left');
 }
 
-/** A Guideline quiz question about red flags, answered. */
+/** The Guideline quiz question in QUIZ, answered right. */
 async function guidelineQuiz(page) {
-  await page.evaluate(async (guidelineId) => {
+  const asked = await page.evaluate(async ({ guidelineId, seed, answer }) => {
     const { state } = await import('/src/state.js');
     const { startGuidelineQuiz } = await import('/src/guidelineQuizState.js');
     const { renderGuidelineQuizScreen } = await import('/src/views/guidelineQuizView.js');
-    let last = 5; // the same question every time
+    let last = seed;
     startGuidelineQuiz(guidelineId, () => {
       last = (last * 16807) % 2147483647;
       return last / 2147483647;
     });
     const quiz = state.guidelineQuiz;
-    quiz.index = quiz.steps.findIndex(({ type }) => type === 'red-flag');
-    const { choices, answer } = quiz.steps[quiz.index];
+    quiz.index = quiz.steps.findIndex((step) => step.type === 'red-flag' && step.answer === answer);
+    if (quiz.index < 0) return null;
+    const { prompt, choices } = quiz.steps[quiz.index];
     renderGuidelineQuizScreen();
     document.querySelectorAll('.choice-buttons button')[choices.indexOf(answer)].click();
-  }, QUIZZED_GUIDELINE);
+    return { prompt, choices: [...choices].sort() };
+  }, QUIZ);
+  const expected = { prompt: QUIZ.prompt, choices: [QUIZ.answer, ...QUIZ.wrong].sort() };
+  if (JSON.stringify(asked) !== JSON.stringify(expected)) {
+    throw new Error(
+      `The quiz question has changed: choose another (QUIZ). ${JSON.stringify(asked)}`,
+    );
+  }
   await scrollToTop(page, '.page-padding', 0);
 }
 

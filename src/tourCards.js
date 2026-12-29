@@ -7,6 +7,8 @@ export const TOUR_PICTURE_FOLDER = 'icons/tour';
 // Each picture's size in its file, in px: about twice the size it is shown at.
 export const TOUR_PICTURE = { WIDTH: 624, HEIGHT: 755 };
 
+const STUDY_ONLY = 'For study only. For clinical work, use the official NZCPG app.';
+
 /**
  * The cards before the last. `name` is the picture's file and the card's colour (styles/tour.css);
  * `alt` describes the picture; `note` is a smaller line.
@@ -16,13 +18,13 @@ const featureCards = (guidelineCount) => [
     name: 'guidelines',
     title: 'Every guideline, quick to find',
     text: `All ${guidelineCount} pages, laid out like the official app. Search for any word, such as asthma, and see each page it’s on.`,
-    note: 'For study only. For clinical work, use the official NZCPG app.',
+    note: STUDY_ONLY,
     alt: 'The Guidelines tab: a search for asthma and the pages it found.',
   },
   {
     name: 'flashcards',
     title: 'Medicine flashcards',
-    text: 'Read the card and push the mountain up to say how sure you are, then see the answer. Cards you know come back days later. Ones you miss come back the same day.',
+    text: 'Read the card and push the mountain up to say how sure you are, then see the answer. The surer you are, the later a card comes back. Ones you miss come back the same day.',
     alt: 'A flashcard on the common adverse effects of midazolam, with its answer and two buttons: Missed it, again today, and Got it, 4 days.',
   },
   {
@@ -35,6 +37,7 @@ const featureCards = (guidelineCount) => [
     name: 'draw-up',
     title: 'Draw up the dose',
     text: 'Pick a syringe and an ampoule, then pull the plunger up to the right amount. Check it, and see the guideline’s own lines.',
+    note: STUDY_ONLY,
     alt: 'A 5 ml syringe with 2 ml drawn up from a vial of adenosine, 6 mg in 2 ml.',
   },
   {

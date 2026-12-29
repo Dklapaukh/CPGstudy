@@ -16,6 +16,7 @@ import { guidelines } from './guidelines.js';
 import { TOUR_SEEN_KEY } from './constants.js';
 
 const SWIPE_PX = 50; // a finger moved this far sideways changes the card
+const EDGE_PX = 24; // a swipe from the screen's edge is the phone's own Back
 
 let tour = null; // while open: { dialog, cards, index, isStepping }
 let isSeenThisVisit = false; // holds where the browser blocks storage
@@ -31,13 +32,17 @@ function isSeen() {
   }
 }
 
-/** Remembers that it has opened, from the start, so one left part way does not come back. */
+/**
+ * Remembers that it has opened, from the start, so one left part way does not come back. Returns
+ * whether the phone kept that.
+ */
 function noteSeen() {
   isSeenThisVisit = true;
   try {
     localStorage.setItem(TOUR_SEEN_KEY, '1');
+    return true;
   } catch {
-    // Storage full or blocked: at worst it opens once more on a later visit, so no warning.
+    return false; // storage full or blocked
   }
 }
 
@@ -96,21 +101,38 @@ function act(name) {
   if (tour && !tour.isStepping) ACTIONS[name]();
 }
 
+/** True for a finger moved mainly sideways from `start` to `end` (touches). */
+const isSideways = (start, end) =>
+  Math.abs(end.clientX - start.clientX) > Math.abs(end.clientY - start.clientY) * 2;
+
+/** Where a swipe that may turn the card starts: one finger, not at an edge, the page not zoomed. */
+function swipeStart({ touches }) {
+  const [touch] = touches;
+  const isAtEdge = touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX;
+  const isZoomed = (window.visualViewport?.scale ?? 1) > 1; // the finger is moving the page
+  return touches.length === 1 && !isAtEdge && !isZoomed ? touch : null;
+}
+
 /** A swipe sideways turns the card, as Next and Back do. */
 function listenForSwipes(dialog) {
   let start = null;
+  dialog.addEventListener('touchstart', (event) => (start = swipeStart(event)), { passive: true });
+  // Kept from the browser, whose own swipe to go back would go back a second card.
   dialog.addEventListener(
-    'touchstart',
-    ({ touches }) => (start = touches.length === 1 ? touches[0] : null),
-    { passive: true },
+    'touchmove',
+    (event) => {
+      if (start && event.cancelable && isSideways(start, event.touches[0])) event.preventDefault();
+    },
+    { passive: false },
   );
+  dialog.addEventListener('touchcancel', () => (start = null));
   dialog.addEventListener('touchend', ({ changedTouches }) => {
-    if (!start) return;
-    const across = changedTouches[0].clientX - start.clientX;
-    const down = changedTouches[0].clientY - start.clientY;
+    const [end] = changedTouches;
+    const from = start;
     start = null;
-    if (Math.abs(across) < SWIPE_PX || Math.abs(across) < Math.abs(down) * 2) return;
-    act(across < 0 ? 'next' : 'back');
+    if (!from || !isSideways(from, end)) return;
+    const across = end.clientX - from.clientX;
+    if (Math.abs(across) >= SWIPE_PX) act(across < 0 ? 'next' : 'back');
   });
 }
 
@@ -161,7 +183,8 @@ export function openTourWhenDue() {
     hasSignedIn: hasSignedInBefore(),
     saidNotNow: installRecord().notNow === true,
   });
-  if (isDue) openTour();
+  // Only when that is kept, or on a full phone it would open on every visit.
+  if (isDue && noteSeen()) openTour();
 }
 
 export const tourClicks = { 'take-tour': openTour };

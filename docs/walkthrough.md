@@ -16,7 +16,9 @@ Nine cards that show a newcomer what the app does, over the demo: a real screen 
 - **The last button** opens Get the app, or says "Make an account" once the app is installed or "Not now" was tapped (GA-F).
 - **Screens:** fills a phone; the picture gives way to the words on a small one, and sits beside them on its side; a card in the middle of a
   tablet or computer. It is a modal dialog: the focus stays in it, starts at each title, and returns to "Take the tour".
-- **Storage blocked:** it does not open by itself, as that could not be remembered.
+- **Storage full or blocked:** it does not open by itself, as that could not be remembered.
+- **Known:** after a reload part way through, it is closed and the first press of the phone's Back does nothing to be seen, as it clears the
+  steps the cards left. Back on the first card closes it (or, in some browsers before any tap, leaves the site).
 
 ## The pictures
 
@@ -27,7 +29,7 @@ changes, retake them all** and look at each one:
     node scripts/tour-pictures.js
 
 It needs Chrome, sends nothing anywhere, and holds the made-up data: the log, the mentoring space, the flashcard (midazolam's common
-adverse effects), the asthma question and the dose (adenosine 6 mg in 2 ml, SVT first dose). Those come from the app's own content as it
+adverse effects), the asthma question (named in the script, which stops if the app would now ask anything else) and the dose (adenosine 6 mg in 2 ml, SVT first dose). Those come from the app's own content as it
 runs, so they are right on the day they are taken; retake them after a guideline update that touches them.
 
 ## Files
