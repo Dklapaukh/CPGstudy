@@ -6,7 +6,7 @@
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
  * medicineTestState.js, roundBar.js, roundKinds.js, endCheck.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
@@ -256,10 +256,14 @@ function backLinkHtml() {
 export function renderMedicineTestScreen() {
   const test = state.medicineTest;
   const question = currentTestQuestion();
-  let body = pickerHtml();
+  let body = scoresPrivateHtml() + pickerHtml();
   const isFinished = Boolean(test && test.finished);
   if (isFinished) body = finishedHtml(test) + chooseAnotherHtml();
-  else if (question) body = questionHtml(question, test);
+  else if (question) {
+    // Opened from a medicine there may be no start screen, so the first question says it (MV-U).
+    const isPrivateShown = test.index === 0 && state.medicineTestReturn;
+    body = (isPrivateShown ? scoresPrivateHtml() : '') + questionHtml(question, test);
+  }
   const isRunning = Boolean(test && !test.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   const topBar = activityTopBarHtml(

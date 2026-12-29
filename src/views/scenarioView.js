@@ -17,7 +17,7 @@
  * scenarioLogic.js, scenarioRunState.js, customScenarios.js, runCodes.js, scenarioMarkup.js,
  * customScenarioView.js and templates.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { guidelineById } from '../guidelines.js';
@@ -52,6 +52,7 @@ import {
   DEBRIEF_TEXTS,
   MAX_DEBRIEF_NOTE,
   ACTIVITY_FAMILY,
+  MESSAGES,
   TAB,
 } from '../constants.js';
 import { scenarioBodyHtml, scenarioRowHtml, scenarioHref, foldHtml } from './scenarioMarkup.js';
@@ -195,7 +196,7 @@ export function renderScenarioList() {
     : '';
   app.innerHTML = `${scenarioTopBarHtml(true)}
     <div class="page-padding scenario-screen family--${ACTIVITY_FAMILY.SCENARIOS}"><h1 class="quiz-title">Verbal scenarios</h1>
-    <p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
+    ${scoresPrivateHtml(MESSAGES.SCENARIO_SCORES_PRIVATE)}<p class="scenario-intro">Jobs talked through: openings for a mentor to run. Pick your level, run the two up next,
     and finish each one to unlock the next.</p>
     ${runForCardHtml()}${levelChipsHtml(level)}
     <p class="scenario-level-progress">${escapeHtml(levelName(level))}: <b>${done.length} of ${order.length}</b>

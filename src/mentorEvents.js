@@ -235,9 +235,8 @@ export function saveRunForMentee(mentee, scenarioId, run) {
   );
 }
 
-/** The Timeline line for a run done with a mentee: "Ran Netball ankle together, 80%". */
-export const runTimelineText = (title, score) =>
-  `Ran ${title} together${score === null ? '' : `, ${score}%`}`;
+/** The Timeline line for a run done with a mentee, without its score (MV-T). */
+export const runTimelineText = (title) => `Ran ${title} together`;
 
 /**
  * Adds a line to the pair's Timeline in the mentoring space (feature 31, MS-AD) for a run saved
@@ -313,8 +312,8 @@ export function mentorsGroupHtml() {
     <div class="settings-row"><span>Mentoring someone?</span>
     <button class="settings-switch-button" type="button" data-action="mentor-show-code">Show my
     code</button></div>${codeBox}${openSpace}
-    <p class="settings-hint">A mentor sees your progress (marks, quiz scores, verbal scenario ratings),
-      never your notes. You can remove them at any time.</p></div>`),
+    <p class="settings-hint">A mentor sees what you have done (marks, quizzes played, verbal scenarios run),
+      never your scores or notes. You can remove them at any time.</p></div>`),
   );
 }
 

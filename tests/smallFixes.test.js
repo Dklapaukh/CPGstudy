@@ -39,6 +39,17 @@ test('F27: the demo notice is on every tab, and the demo never says "Saved"', as
     await open(hash);
     assert.match($('.demo-notice').textContent, /in the demo/, `on ${hash || 'Guidelines'}`);
     assert.equal(doc.querySelectorAll('[data-action="get-the-app"]').length, 1, 'offered once');
+    assert.match($('.demo-banner .scores-private').textContent, /Only you can see your scores/);
+  }
+  for (const hash of [
+    '#guideline-quiz',
+    '#medicine-test',
+    '#draw-up',
+    '#pick-guideline',
+    '#scenarios',
+  ]) {
+    await open(hash);
+    assert.match($('.scores-private').textContent, /^Only you/, `at the start of ${hash} (MV-U)`);
   }
   const { updateSyncStatus } = await import('../src/sync.js');
   await open('#medicine-test');

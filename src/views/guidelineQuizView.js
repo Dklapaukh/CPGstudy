@@ -7,7 +7,7 @@
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js, roundBar.js,
  * roundKinds.js, endQuestion.js, guidelinePickerView.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import {
@@ -51,7 +51,7 @@ function pickerListHtml() {
 /** The guideline quiz start screen: help, the guideline picker and the start buttons. */
 function pickerHtml() {
   const played = quizzedGuidelines().filter((quizzed) => bestScore(quizzed.id)).length;
-  return `${carryOnHtml('guideline-quiz')}<p class="quiz-help">Put the actions at the top of a guideline in order, and put the
+  return `${scoresPrivateHtml()}${carryOnHtml('guideline-quiz')}<p class="quiz-help">Put the actions at the top of a guideline in order, and put the
       cards that come from other guidelines in “Not in this guideline”. Then answer a few
       questions on its numbers and on what changes the treatment. Tap a guideline to start.</p>
     <button class="quiz-end-button" type="button" data-action="guideline-quiz-random">
@@ -251,7 +251,13 @@ export function renderGuidelineQuizScreen() {
         quiz.steps.length
       } · score ${quiz.score}</p>`;
     const saved = quiz.index === 0 ? savedScoresHtml(quiz.guidelineId) : '';
-    body = progress + saved + (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
+    // Opened from a guideline there is no start screen, so the first step says it (MV-U).
+    const isPrivateShown = quiz.index === 0 && state.guidelineQuizReturn;
+    body =
+      (isPrivateShown ? scoresPrivateHtml() : '') +
+      progress +
+      saved +
+      (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
   }
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');

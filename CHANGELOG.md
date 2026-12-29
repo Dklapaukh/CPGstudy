@@ -3,6 +3,15 @@
 Newest first. One entry of at most two lines per change; the detail is in `docs/` and the git
 history. Entries before 19 Nov 2026 name README sections; each is now a file in `docs/` (see the README list).
 
+## Unreleased
+
+## Release 2026-12-29, third (scores are private; flashcards learnt at 21 days; OPA and NPA pictures)
+
+- 2026-12-29: Scores are private: mentors, managers and the owner see what was done, never a quiz score or scenario rating; the demo, the start of
+  each activity, Settings and the privacy page say so (feature 59, MV-T, MV-U, `docs/manager.md`). Needs a database change.
+- 2026-12-29: The manager page counts a flashcard as learnt once it comes back 21 or more days later, not 1 (MV-V); the OPA and NPA
+  pictures are on the skill cards (SK-CV).
+
 ## Release 2026-12-29, second (Draw up the dose: medicine and saline, route tag, either hand; the old site retired)
 
 - 2026-12-29: The old site on GitHub Pages is retired, with no redirect: its publishing jobs and the code only it needed are gone;

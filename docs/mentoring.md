@@ -56,7 +56,7 @@ numbers still come from the same place.
   - **Scenarios:** Level 1 to 5 chips, starting on the level of the mentee's newest run (else
     Level 1); the level's progress; the **recommended** scenario, the next not run in the
     level's order as the study app works it out (benchmark set first, `levelOrder`, MS-U); then,
-    folded, the scenarios run (runs, latest score, date) and those not run. Each opens in the
+    folded, the scenarios run (runs and date, never a score, MV-T) and those not run. Each opens in the
     study app; for a mentor it runs it with the mentee and saves it to them (MV-M).
   - **Structure:** the assessment and clinical reasoning processes the pair uses, each a name
     and its steps, written as rows like the debrief structure; a row ticked Sub-step sits under

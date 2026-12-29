@@ -7,7 +7,7 @@
  * drawUpBench.js, drawUpState.js, benchView.js, syringe.js, tabBar.js, endQuestion.js, roundBar.js, progressBar.js,
  * motion.js, endCheck.js, handedness.js and constants.js.
  */
-import { studyOnlyHtml } from './templates.js';
+import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { guidelines } from '../guidelines.js';
 import { escapeHtml, formatUpdatedDate, plural } from '../logic.js';
@@ -86,7 +86,7 @@ function startHtml() {
     )
     .join('');
   const mixed = Math.min(levelDoses().length, MIXED_ROUND_SIZE);
-  return `${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
+  return `${scoresPrivateHtml()}${carryOnHtml('draw-up')}<p class="quiz-help">Draw up the adult dose, dilute it if it needs it, then give it.
       Enoxaparin and tenecteplase ask how to prepare them first. A dose you miss comes back once at the end.</p>
     ${practiceLevelSelectHtml(getQuizSettings())}${handHtml()}
     <button class="quiz-start-button" type="button" data-action="draw-up-mixed">${plural(

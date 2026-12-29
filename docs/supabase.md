@@ -75,7 +75,7 @@ Every table has row level security on, so each rule below is enforced by the dat
 | ----------------- | ------------------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `profiles`        | each account's name                                                      | yourself, your managers and mentors       | your own name                                                                                             |
 | `entries`         | everything the app saves (as the Data tab)                               | yourself only                             | yourself only                                                                                             |
-| `history`         | status changes, quiz scores, scenario runs                               | yourself, your managers and mentors       | the database only                                                                                         |
+| `history`         | status changes, quiz scores, scenario runs                               | yourself only                             | the database only                                                                                         |
 | `roles`           | who is a manager, editor or the owner                                    | your own row                              | the owner (manager page or Table Editor)                                                                  |
 | `team_members`    | which people each manager sees                                           | the rows about you                        | the owner (manager page or Table Editor)                                                                  |
 | `shared_jobs`     | a skills-log Job offered to its second person (`docs/skills-log.md`)     | your own offers, both ways                | only its functions (`share_job`, `unshare_job`, `answer_shared_job`, `keep_shared_job`, `see_linked_job`) |
@@ -88,7 +88,7 @@ Every table has row level security on, so each rule below is enforced by the dat
 | `mentoring_items` | each mentor link's shared space (`docs/mentoring.md`)                    | the two people (mentor notes: the mentor) | the two people; removed with the link                                                                     |
 | `edits`           | editors' question and scenario changes                                   | anyone                                    | editors                                                                                                   |
 
-The app can call only these functions, each checking who is asking: `viewer_entries`,
+The app can call only these functions, each checking who is asking: `viewer_entries`, `viewer_history`,
 `new_mentor_code`, `add_mentor`, `assign_mentor`, `unassign_mentor`, `my_mentor_links`,
 `team_mentor_links`, `add_mentee_run`, `add_to_learn`, `shifts_to_confirm` and `confirm_shift` (a manager for their team, the owner for anyone), `confirm_on_my_shift` (someone confirmed on a colour), and for the `owner` role only `reset_password`,
 `owner_people`, `set_role`, `set_team_member`, `all_mentor_links` and `delete_account`
@@ -107,9 +107,9 @@ Each tick saves at once (`owner_people`, `set_role`,
 Editor still works: `roles` (`user_id` from Authentication > Users, "UID"; `role` is `manager`,
 `editor` or `owner`) and `team_members` (`manager_id`, `member_id`).
 
-Managers and mentors read others' progress only through `viewer_entries()`, which leaves notes
-out and keeps only the numbers the manager page shows (dates marked, quiz scores, flashcard
-timings, scenario ratings without the debrief words). Saving works as before: the newest edit of
+Managers and mentors read others' progress only through `viewer_entries()` and `viewer_history()`, which
+leave out notes and every score (MV-T, `docs/manager.md`) and keep what the manager page shows (dates marked, when quizzes
+and scenarios were done, flashcard timings). Saving works as before: the newest edit of
 an entry wins, and a phone clock more than 5 minutes fast is cut back. History rows are made by
 the database when an entry is saved.
 

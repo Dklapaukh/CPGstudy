@@ -135,9 +135,18 @@ assert.equal(rows.length, 5);
 assert.equal(rows.find((r) => r.id === '1.1').n, '', 'guideline notes hidden');
 const scenario = JSON.parse(rows.find((r) => r.id === 'scenario-run-s1').n);
 assert.equal(JSON.stringify(scenario).includes('secret'), false, 'debrief words hidden');
-assert.deepEqual(scenario.runs[0].ratings, [3, 3, null, 0]);
-assert.equal(JSON.parse(rows.find((r) => r.id === 'quiz-order-1.1').n).last, 90);
-assert.equal((await as('mgr', 'select * from history')).length, 6);
+// Scores are the person's own (MV-T): others see what was done and when, never how it went.
+assert.deepEqual(scenario, { count: 2, runs: [{ at: now }, { at: now - 9 }] });
+assert.deepEqual(Object.keys(JSON.parse(rows.find((r) => r.id === 'quiz-order-1.1').n)), [
+  'lastAt',
+]);
+assert.equal((await as('mgr', 'select * from history')).length, 0, 'history holds scores');
+const othersHistory = 'select entry_id, value from viewer_history() order by row_id';
+assert.deepEqual(
+  (await as('mgr', othersHistory)).map((h) => `${h.entry_id}=${h.value}`),
+  ['1.1=c', '2.1=v', 'quiz-order-1.1=', 'quiz-order-1.1=', 'scenario-run-s1=', 'scenario-run-s1='],
+);
+assert.equal((await as('ben', othersHistory)).length, 0, 'Ben sees nobody');
 assert.equal((await as('mgr', 'select * from entries')).length, 0, 'no direct reading');
 assert.equal((await as('ben', 'select * from viewer_entries()')).length, 0, 'Ben sees nobody');
 await fails('mgr', `insert into team_members values ($1, $2)`, [ids.mgr, ids.ed]);

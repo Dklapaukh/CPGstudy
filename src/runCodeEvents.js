@@ -14,7 +14,7 @@ import {
   saveRunByCode,
   runCodeFailure,
 } from './runCodes.js';
-import { scoreOf, runForSaving } from './scenarioLogic.js';
+import { runForSaving } from './scenarioLogic.js';
 import { SCENARIOS_HASH, SCENARIO_HASH_PREFIX } from './constants.js';
 import { renderScenarioList, runForHtml, scenarioById } from './views/scenarioView.js';
 
@@ -126,11 +126,9 @@ export async function saveRunByCodeFrom(button, scenario, run, showRunSaved) {
     return;
   }
   state.scenarioSavedForSelf = false; // the run is theirs, so not logged in these Skills
-  const score = scoreOf(run.ratings);
   showRunSaved(
     scenario.id,
     `Run saved to ${name}.` +
-      (score === null ? '' : ` Score ${score}%.`) +
       ' It shows on their phone at its next sync; ticked guidelines are not added to their Learn next.',
   );
 }

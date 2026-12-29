@@ -62,8 +62,7 @@ Read only, drawn from what is already saved (`src/views/dataView.js`):
   Sewer sergeant (25), Pack leader (50), Rat king (100), with the days to the next.
 - **Guidelines:** complete out of 180, guideline quizzes played, perfect scores, average best
   score.
-- **Medicines:** cards learnt (interval above 0) and locked in (next review 21 or more days
-  away).
+- **Medicines:** cards started and mastered (next review 21 or more days away, GM-A).
 
 ## Decisions
 

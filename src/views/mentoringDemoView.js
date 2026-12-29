@@ -14,7 +14,7 @@ export function renderMentoringDemo() {
   app.innerHTML = `${demoBannerHtml()}<header class="home-header">${topBarHtml()}</header>
     <div class="page-padding mentoring-demo-screen"><h1>Mentoring</h1>
     <p>A mentor and mentee share a space for goals, a Timeline of sessions, debriefs and notes,
-      and the mentor sees the mentee’s progress (never their notes).</p>
+      and the mentor sees the mentee’s progress (never their scores or notes).</p>
     <p>Mentoring needs an account, so it isn’t in the demo.</p>
     </div>${tabBarHtml(TAB.MENTORING)}`;
 }

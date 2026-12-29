@@ -1145,6 +1145,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
   assert.equal(dom.window.location.hash, '#guideline-quiz');
   assert.ok($('.back-link.family--guidelines'), 'the quiz keeps the guidelines colour (NV-Q)');
   assert.match($('.quiz-left').textContent, /^Ventricular Tachycardia · step 1/);
+  assert.match($('.scores-private').textContent, /Only you can see your scores/, 'MV-U');
   assert.equal($('.back-link').dataset.action, 'guideline-quiz-end', 'Back is End (NV-T)');
   assert.equal($('a.round-bar__end').getAttribute('href'), '#cpg-3-8', 'End goes back');
   while (!state.guidelineQuiz.finished) {
@@ -1159,6 +1160,7 @@ test('Quiz this guideline opens the guideline quiz and finishing returns to the 
     click($('[data-action="guideline-quiz-next"]'));
   }
   assert.equal($('.score-ring').getAttribute('aria-label'), 'Score 100%');
+  assert.equal($('.scores-private'), null, 'said at the start, not the end (MV-U)');
   assert.equal($('.streak-celebration'), null, 'only the first quiz of the day celebrates');
   assert.equal($('.score-ring').style.getPropertyValue('--score-target'), '100');
   const back = $('a.quiz-start-button');

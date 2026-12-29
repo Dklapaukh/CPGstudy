@@ -114,6 +114,7 @@ How each works, and its history, is in its doc. "Live" means on https://uptoscra
 | 56   | Editors change the default debrief questions on the editor page | `editor`, `mentoring` (MS-AO) | Live |
 | 57   | The people on a job: who is working at that time, by shift colour; first and last names | `skills-log` (SK-CW, SK-CX) | Live |
 | 58   | Requests to accept, in place of run codes and mentor codes | Plan 8.12 | Planned, not started |
+| 59   | Scores are private: only the person sees their quiz scores and scenario ratings | `manager` (MV-T, MV-U) | Live |
 
 ### 8.2 Decisions
 
@@ -174,7 +175,7 @@ Later, no answer needed yet:
 ### 8.4 Owner's to-do list
 
 Everything the owner does by hand, in one place (rule 6). Claude removes an item once the owner
-says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 88.
+says it is done, and trims the finished parts of the rest. Numbers are never reused: the next new item is 89.
 
 **Due now**
 
@@ -459,7 +460,7 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (29 Dec 2026).** Features 1 to 57 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
+**Now (29 Dec 2026).** Features 1 to 57 and 59 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses (8.4 item 7), and the looks of
 feature 37 (Phase 4) are not built. The owner's last checks are done on the live app with a small group
 (8.4 item 62).
 
@@ -481,6 +482,8 @@ feature 37 (Phase 4) are not built. The owner's last checks are done on the live
 - **Released 29 Dec 2026, second release:** Draw up the dose shows medicine and saline in the syringe, the route tag, and either hand
   (38, DU-AE to DU-AG), tried by the owner on the preview. The old site on GitHub Pages is off (HO-I, `docs/hosting.md`):
   the owner unpublished it on 29 Dec, and its address now shows "not found".
+- **Released 29 Dec 2026, third release:** private scores (59, MV-T, MV-U), with `supabase/changes/2026-12-29-1-private-scores.sql` run on the
+  live database; a flashcard is learnt at 21 days on the manager page (MV-V); the OPA and NPA pictures (SK-CV). Checked by the owner on the preview.
 
 **Next, in order.**
 

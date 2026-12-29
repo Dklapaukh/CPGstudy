@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   statsFromSupabase,
   viewerRole,
-  quizScore,
+  quizPlayedAt,
   scenarioRecord,
   flashcardNumbers,
   UNNAMED,
@@ -23,7 +23,7 @@ test('entries become the manager page’s numbers, one tracker per person', () =
     { user_id: 'ann', id: '1.1', s: 'c', n: '', t: 5 },
     { user_id: 'ann', id: '1.2', s: 'i', n: '', t: 9 },
     { user_id: 'ann', id: 'marked-1.1', s: 'i', n: '4', t: 4 },
-    { user_id: 'ann', id: 'quiz-order-1.1', s: 'i', n: '{"best":80,"at":3}', t: 3 },
+    { user_id: 'ann', id: 'quiz-order-1.1', s: 'i', n: '{"lastAt":3}', t: 3 },
     { user_id: 'ann', id: 'quiz-settings', s: 'i', n: '{"a":[1,2,3,4,5,6]}', t: 2 },
     { user_id: 'ann', id: 'quiz-14.3', s: 'i', n: '{"dose":[20,2,250,1,0,19]}', t: 2 },
     {
@@ -37,7 +37,7 @@ test('entries become the manager page’s numbers, one tracker per person', () =
   ];
   const historyRows = [
     { user_id: 'ann', entry_id: '1.1', value: 'c', at: '5', source: '' },
-    { user_id: 'ben', entry_id: 'quiz-order-1.1', value: '80', at: 6, source: 'back-fill' },
+    { user_id: 'ben', entry_id: 'quiz-order-1.1', value: '', at: 6, source: 'back-fill' },
     { user_id: 'ben', entry_id: 'scenario-run-s1', value: '', at: 8, source: '' },
     { user_id: 'nobody', entry_id: '1.1', value: 'c', at: 1, source: '' },
   ];
@@ -48,23 +48,20 @@ test('entries become the manager page’s numbers, one tracker per person', () =
   assert.equal(ben.label, UNNAMED, 'a person with no name yet still shows');
   assert.deepEqual(ann.statuses, { 1.1: 'c' }, 'incomplete guidelines are not listed');
   assert.deepEqual(ann.marked, { 1.1: 4 });
-  assert.deepEqual(ann.quizzes, { 1.1: { best: 80, at: 3, last: 80, lastAt: 3 } });
+  assert.deepEqual(ann.quizzes, { 1.1: 3 });
   assert.deepEqual(ann.flashcards, { 14.3: [[20, 2]] }, 'settings are not flashcards');
-  assert.deepEqual(ann.scenarios.s1, {
-    count: 3,
-    runs: [{ at: 7, rated: 'competencies', ratings: [3, null], struggled: ['1.1'] }],
-  });
+  assert.deepEqual(ann.scenarios.s1, { count: 3, runs: [{ at: 7 }] }, 'no ratings (MV-T)');
   assert.equal(ann.lastActive, 9);
   assert.equal(ben.lastActive, 0);
   assert.deepEqual(history, [
     [0, '1.1', 'c', 5, 0],
-    [1, 'quiz-order-1.1', 80, 6, 1],
-    [1, 'scenario-run-s1', null, 8, 0],
+    [1, 'quiz-order-1.1', '', 6, 1],
+    [1, 'scenario-run-s1', '', 8, 0],
   ]);
 });
 
 test('notes that are not JSON give no numbers', () => {
-  assert.equal(quizScore('typed by hand'), null);
+  assert.equal(quizPlayedAt('typed by hand'), 0);
   assert.deepEqual(scenarioRecord('oops'), { count: 0, runs: [] });
   assert.deepEqual(flashcardNumbers('[1,2]'), []);
 });

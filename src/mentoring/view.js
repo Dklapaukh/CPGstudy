@@ -326,13 +326,11 @@ const scenarioHref = (scenarioId, pair) =>
     pair.isMentor ? `${RUN_FOR_MARKER}${encodeURIComponent(pair.other.id)}` : ''
   }`;
 
-/** One scenario row: its title, its runs and latest score (when run), and a link to run it. */
+/** One scenario row: its title, its runs (when run), never a score (MV-T), and a link to run it. */
 function scenarioRowHtml(scenario, pair) {
   const verb = pair.isMentor ? 'Run with them ›' : 'Run it ›';
   const runs = scenario.runs
-    ? `<small class="ms-muted">${scenario.runs} ${scenario.runs === 1 ? 'run' : 'runs'}${
-        scenario.latest === null ? '' : ` · latest ${Math.round(scenario.latest)}%`
-      }${scenario.lastAt ? ` · ${new Date(scenario.lastAt).toLocaleDateString('en-NZ')}` : ''}</small>`
+    ? `<small class="ms-muted">${scenario.runs} ${scenario.runs === 1 ? 'run' : 'runs'}${scenario.lastAt ? ` · ${new Date(scenario.lastAt).toLocaleDateString('en-NZ')}` : ''}</small>`
     : '';
   return `<li class="ms-row"><div><b>${escapeHtml(scenario.title)}</b>${runs}</div>
     <a class="ms-link-button" href="${scenarioHref(scenario.id, pair)}">${verb}</a></li>`;

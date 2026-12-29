@@ -1646,26 +1646,25 @@ $$;
 
 /* ---------- Manager and mentor page ---------- */
 
--- The entries of everyone the signed-in person may see (not their own), for the manager page's
--- numbers. Notes are left out except the numbers in them: the date a guideline was marked, quiz
--- scores and flashcard timings, and each scenario run's time and ratings (no debrief words).
+-- The entries of everyone the signed-in person may see (not their own), for the manager page and
+-- the mentoring space: what they have done, never how they scored (MV-T). Notes are left out except
+-- the date a guideline was marked, when a guideline quiz was last played, flashcard timings, and
+-- the number and times of scenario runs (no ratings, struggled guidelines or debrief words).
 create or replace function public.viewer_entries()
 returns table (user_id uuid, name text, id text, s text, n text, t bigint)
 language sql stable security definer set search_path = '' as $$
   select e.user_id, p.name, e.id, e.s,
     case
+      when e.id like 'quiz-order-%' then coalesce((
+        select jsonb_build_object('lastAt', q.last_at)::text from private.quiz_last(e.n) q
+      ), '')
       when e.id like 'marked-%' or (e.id like 'quiz-%' and e.id <> 'quiz-settings')
         or e.id in ('review-queue', 'recommended-scenarios') then e.n
       when e.id like 'scenario-run-%' then coalesce((
         select jsonb_build_object(
           'count', saved -> 'count',
           'runs', coalesce((
-            select jsonb_agg(jsonb_build_object(
-              'at', run -> 'at',
-              'rated', run -> 'rated',
-              'ratings', run -> 'ratings',
-              'struggled', run -> 'struggled'
-            ))
+            select jsonb_agg(jsonb_build_object('at', run -> 'at'))
             from jsonb_array_elements(
               case when jsonb_typeof(saved -> 'runs') = 'array' then saved -> 'runs' else '[]' end
             ) as runs (run)
@@ -1687,6 +1686,18 @@ language sql stable security definer set search_path = '' as $$
   join public.profiles p on p.id = e.user_id
   where e.user_id <> auth.uid() and private.can_view(e.user_id) and e.id like 'skill-log-%'
   group by e.user_id;
+$$;
+
+-- The history of everyone the signed-in person may see (not their own), for the manager page's
+-- charts. A quiz play or scenario run is there with its time but not its score (MV-T).
+create or replace function public.viewer_history()
+returns table (row_id bigint, user_id uuid, entry_id text, value text, at bigint, source text)
+language sql stable security definer set search_path = '' as $$
+  select h.row_id, h.user_id, h.entry_id,
+    case when h.entry_id like 'quiz-order-%' or h.entry_id like 'scenario-run-%' then '' else h.value end,
+    h.at, h.source
+  from public.history h
+  where h.user_id <> auth.uid() and private.can_view(h.user_id);
 $$;
 
 /* ---------- Notifications about jobs and debriefs (feature 41) ---------- */
@@ -1963,10 +1974,12 @@ drop policy if exists "your own entries" on public.entries;
 create policy "your own entries" on public.entries
   for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- History: read your own and that of people you may see. Only the database writes it.
+-- History: read your own, as it holds scores (MV-T); others' through viewer_history(), without
+-- them. Only the database writes it.
 drop policy if exists "read history you may see" on public.history;
-create policy "read history you may see" on public.history
-  for select to authenticated using (private.can_view(user_id));
+drop policy if exists "read your own history" on public.history;
+create policy "read your own history" on public.history
+  for select to authenticated using (user_id = auth.uid());
 
 -- Roles and teams: read the rows about you. Only the owner changes them (set_role and
 -- set_team_member, or the Table Editor).
@@ -2089,7 +2102,7 @@ revoke execute on function public.new_mentor_code(), public.add_mentor(text),
   public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
-  public.viewer_entries(),
+  public.viewer_entries(), public.viewer_history(),
   public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),
@@ -2108,7 +2121,7 @@ grant execute on function public.new_mentor_code(), public.add_mentor(text),
   public.new_run_code(), public.run_code_name(text), public.add_run_by_code(text, text, jsonb),
   public.assign_mentor(uuid, uuid), public.unassign_mentor(uuid, uuid),
   public.my_mentor_links(), public.team_mentor_links(), public.all_mentor_links(),
-  public.viewer_entries(),
+  public.viewer_entries(), public.viewer_history(),
   public.reset_password(text, text),
   public.owner_people(), public.set_role(uuid, text, boolean),
   public.set_team_member(uuid, uuid, boolean), public.add_mentee_run(uuid, text, jsonb),

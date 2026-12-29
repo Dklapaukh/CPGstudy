@@ -57,6 +57,14 @@ export function aiNoticeHtml() {
 /** The one line saying an activity is for study only (F17), at the foot of its screen. */
 export const studyOnlyHtml = () => `<p class="study-only" role="note">${MESSAGES.STUDY_ONLY}</p>`;
 
+// A padlock: private notes on their box and button (SK-CP), and private scores (MV-U).
+export const LOCK_ICON = `<svg class="log-note__lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect
+  x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
+
+/** Who sees scores, with a padlock: at the start of each scored activity and on the demo's banner (MV-U). */
+export const scoresPrivateHtml = (words = MESSAGES.SCORES_PRIVATE) =>
+  `<p class="scores-private">${LOCK_ICON}<span>${words}</span></p>`;
+
 /** The link to the privacy page, on sign-in, Make an account and Settings (F9). */
 export const privacyLinkHtml = () =>
   `<p class="privacy-link"><a href="privacy.html">Privacy: what the app keeps and who sees it</a></p>`;

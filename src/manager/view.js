@@ -8,18 +8,16 @@ import { warningHtml, studyAppHref, STUDY_APP_LINK_HTML } from '../staffPage.js'
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import {
   SCENARIO_COMPLEXITY,
-  SCENARIO_LOADS,
   SCENARIO_HASH_PREFIX,
   RUN_FOR_MARKER,
   APP_NAME,
+  QUIZ_MASTERED_INTERVAL_DAYS,
 } from '../constants.js';
 import { chartSvg, CHART_KIND } from './chart.js';
 
-const PERCENT_MAX = 100;
 const NO_VALUE = '–';
 
 const dateText = (milliseconds) => (milliseconds > 0 ? formatUpdatedDate(milliseconds) : NO_VALUE);
-const percentText = (value) => (value === null ? NO_VALUE : `${value}%`);
 const shortDate = (milliseconds) =>
   new Date(milliseconds).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' });
 const numberCells = (values) =>
@@ -59,7 +57,6 @@ const TEAM_HEADINGS = [
   'Complete',
   'Guideline quizzes done',
   'Verbal scenarios run',
-  'Verbal scenario score',
   'Last active',
 ];
 // The team table's column names, shortened for a phone's person cards (MV-Q).
@@ -69,7 +66,6 @@ const TEAM_PHONE_LABELS = [
   'Complete',
   'Quizzes',
   'Verbal scenarios',
-  'Verbal scenario score',
   'Last active',
 ];
 
@@ -110,23 +106,10 @@ function weeklyTableHtml(weeks, subject) {
   const rows = weeks.map(
     (week) =>
       `<th scope="row">${escapeHtml(shortDate(week.weekStart))}</th>` +
-      numberCells([
-        week.completions,
-        week.quizCount,
-        percentText(week.quizAverage),
-        week.scenarioCount,
-        percentText(week.scenarioAverage),
-      ]),
+      numberCells([week.completions, week.quizCount, week.scenarioCount]),
   );
-  const headings = [
-    'Week of',
-    'Marked complete',
-    'Quiz scores saved',
-    'Average quiz score',
-    'Verbal scenario runs',
-    'Average verbal scenario score',
-  ];
-  return tableHtml(`Completions and quiz scores by week, ${subject}`, headings, rows);
+  const headings = ['Week of', 'Marked complete', 'Quizzes played', 'Verbal scenario runs'];
+  return tableHtml(`Study by week, ${subject}`, headings, rows);
 }
 
 /**
@@ -134,44 +117,19 @@ function weeklyTableHtml(weeks, subject) {
  * text; `weeks` is the output of weeklySeries; `subject` names whose numbers they are.
  */
 export function overTimeHtml(range, weeks, subject) {
-  const completions = weeklyPoints(
-    weeks,
-    (week) => week.completions,
-    (week) => `${week.completions} marked complete`,
-  );
-  const scores = weeklyPoints(
-    weeks,
-    (week) => week.quizAverage,
-    (week) =>
-      week.quizCount === 0
-        ? 'no quiz'
-        : `average ${week.quizAverage}% over ${week.quizCount} quiz scores`,
-  );
-  const scenarioScores = weeklyPoints(
-    weeks,
-    (week) => week.scenarioAverage,
-    (week) =>
-      week.scenarioAverage === null
-        ? 'no rated scenario'
-        : `average ${week.scenarioAverage}% over ${week.scenarioCount} scenario runs`,
-  );
-  const percentChart = (points, title) =>
-    chartSvg({ points, kind: CHART_KIND.LINE, title, unit: '%', max: PERCENT_MAX });
-  return `${dateRangeHtml(range)}
-    <h3 class="chart-title">Guidelines marked complete, by week</h3>
+  const barsHtml = (title, valueOf, unit) => `<h3 class="chart-title">${title}, by week</h3>
     ${chartSvg({
-      points: completions,
+      points: weeklyPoints(weeks, valueOf, (week) => `${valueOf(week)} ${unit}`),
       kind: CHART_KIND.BARS,
-      title: `Guidelines marked complete by week, ${subject}`,
-    })}
-    <h3 class="chart-title">Average guideline quiz score, by week</h3>
-    ${percentChart(scores, `Average guideline quiz score by week, ${subject}`)}
-    <h3 class="chart-title">Average verbal scenario score, by week</h3>
-    ${percentChart(scenarioScores, `Average verbal scenario score by week, ${subject}`)}
-    <p class="stats-note">Weeks start on Monday. A week with no dot had no quiz or no rated
-      scenario. Dates before
-      the manager view was switched on come from the saved marked dates and best and latest
-      quiz scores, so earlier plays in between are not shown.</p>
+      title: `${title} by week, ${subject}`,
+    })}`;
+  return `${dateRangeHtml(range)}
+    ${barsHtml('Guidelines marked complete', (week) => week.completions, 'marked complete')}
+    ${barsHtml('Guideline quizzes played', (week) => week.quizCount, 'played')}
+    ${barsHtml('Verbal scenarios run', (week) => week.scenarioCount, 'run')}
+    <p class="stats-note">Weeks start on Monday. Dates before the manager view was switched on come
+      from the saved marked dates and each quiz’s best and latest plays, so earlier plays in
+      between are not counted.</p>
     <details class="chart-data"><summary>Show these numbers as a table</summary>
     ${weeklyTableHtml(weeks, subject)}</details>`;
 }
@@ -186,7 +144,6 @@ const teamRowHtml = (row) =>
     row.complete,
     `${row.quizzesDone} of ${row.quizzesTotal}`,
     row.scenariosRun,
-    percentText(row.scenarioLatest),
     escapeHtml(dateText(row.lastActive)),
   ]);
 
@@ -208,82 +165,8 @@ export function teamBodyHtml(rows, nobodyHtml) {
     ${tableHtml('Progress of each person', TEAM_HEADINGS, rows.map(teamRowHtml), 'team-table')}
     <p class="stats-note">Guideline counts leave out the Medicines section, which has its own
       numbers on each person’s page. Tap a name for detail. Last active is the last time
-      anything was saved on the tracker. Verbal scenario score is the average of each scenario’s
-      latest rated run.</p></section>`;
+      anything was saved on the tracker.</p></section>`;
 }
-
-/** The complexity and scene load table: runs, and average first and latest scores. */
-function scenarioGroupsHtml(groups, isTeam) {
-  const line = (labels) => (group) =>
-    `<th scope="row">${escapeHtml(labels[group.key].name)}</th>` +
-    numberCells([
-      isTeam ? group.run : `${group.run} of ${group.total}`,
-      percentText(group.averageFirst),
-      percentText(group.averageLatest),
-    ]);
-  return tableHtml(
-    'Verbal scenario scores by complexity and scene load',
-    [
-      'Group',
-      isTeam ? 'Verbal scenario runs by people' : 'Verbal scenarios run',
-      'First score',
-      'Latest score',
-    ],
-    [...groups.complexity.map(line(SCENARIO_COMPLEXITY)), ...groups.load.map(line(SCENARIO_LOADS))],
-  );
-}
-
-/** Guidelines ticked as struggled. `struggled` is [{ name, times, people }]. */
-function struggledHtml(struggled, isTeam) {
-  if (!struggled.length) return '<p class="subtitle">No guidelines ticked as struggled yet.</p>';
-  const rows = struggled.map(
-    (item) =>
-      `<th scope="row">${escapeHtml(item.name)}</th>` +
-      numberCells(isTeam ? [item.times, item.people] : [item.times]),
-  );
-  return tableHtml(
-    'Guidelines most often struggled with in verbal scenarios',
-    isTeam ? ['Guideline', 'Times ticked', 'People'] : ['Guideline', 'Times ticked'],
-    rows,
-  );
-}
-
-/** Scenario tiles: how many were run and how scores moved from first to latest. */
-function scenarioTilesHtml(totals, scenariosTotal) {
-  return tilesHtml([
-    [
-      'Verbal scenarios run',
-      scenariosTotal ? `${totals.scenariosRun} of ${scenariosTotal}` : totals.scenariosRun,
-    ],
-    ['Runs recorded', totals.runs],
-    ['Average first score', percentText(totals.averageFirst)],
-    ['Average latest score', percentText(totals.averageLatest)],
-    ['Scores up since first run', totals.improved],
-    ['Scores down since first run', totals.declined],
-  ]);
-}
-
-/** The six competencies (SC-R): how many runs rated each, and its average. */
-function competenciesHtml(competencies) {
-  if (!competencies.some((competency) => competency.rated)) {
-    return '<p class="subtitle">No run rated on the competencies yet.</p>';
-  }
-  return tableHtml(
-    'Competencies',
-    ['Competency', 'Runs rated', 'Average'],
-    competencies.map(
-      (competency) =>
-        `<th scope="row">${escapeHtml(competency.name)}</th>` +
-        numberCells([competency.rated, percentText(competency.average)]),
-    ),
-  );
-}
-
-const SCENARIO_SCORE_NOTE = `A run’s score is its ratings (Not done 0, Talked through 1,
-  Prompted 2, Independent 3) of the six competencies, or of the scenario’s outcomes for runs
-  before 26 Nov 2026, as a percentage of the most possible, counting only those rated.
-  Competencies are averaged over the last 3 runs of each scenario. First and latest are a scenario’s first and latest rated runs, so the gap between them
-  is the trend. Scores compare best when the same mentor rates.`;
 
 /** A scenario's name as a link that opens it in the study app, in a new tab so this page stays put. */
 const scenarioLinkHtml = (scenario, userId) => {
@@ -298,21 +181,17 @@ const presentationText = (scenario) =>
 
 /**
  * The person screen's Scenarios section, kept short (MV-K): the scenarios they have run with their
- * own scores, then the ones not run yet (folded). Each name opens the scenario in the study app.
+ * runs, then the ones not run yet (folded). Each name opens the scenario in the study app.
  * `scenarios` is { rows, notRun } from main.js.
  */
 function personScenariosHtml({ rows, notRun, userId }) {
   const runLines = rows.map(
     (row) =>
       `<th scope="row">${scenarioLinkHtml(row, userId)}</th>` +
-      numberCells([row.runs, percentText(row.latest), escapeHtml(dateText(row.lastAt))]),
+      numberCells([row.runs, escapeHtml(dateText(row.lastAt))]),
   );
   const runTable = rows.length
-    ? tableHtml(
-        'Verbal scenarios they have run',
-        ['Verbal scenario', 'Runs', 'Latest', 'Last run'],
-        runLines,
-      )
+    ? tableHtml('Verbal scenarios they have run', ['Verbal scenario', 'Runs', 'Last run'], runLines)
     : '<p class="subtitle">No verbal scenarios run yet.</p>';
   const notRunItems = notRun
     .map(
@@ -327,36 +206,6 @@ function personScenariosHtml({ rows, notRun, userId }) {
   return `${runTable}${notRunList}
     <p class="stats-note">Tap a scenario to run it in the study app on this phone. At Finish, the
       run is saved to them${userId ? '' : ' (choose them under “Save this run to”)'}.</p>`;
-}
-
-/**
- * The detail of the person screen's scenarios, inside "More detail": score tiles, competencies,
- * groups and the guidelines struggled with. `scenarios` is { totals, groups, rows, struggled,
- * competencies, total }; each row also has `struggledNames`.
- */
-function personScenarioDetailHtml({ totals, groups, rows, struggled, competencies, total }) {
-  const struggledLines = rows
-    .filter((row) => row.struggledNames.length)
-    .map(
-      (row) =>
-        `<th scope="row">${escapeHtml(row.title)}</th>` +
-        `<td>${escapeHtml(row.struggledNames.join(', '))}</td>`,
-    );
-  const lastRunTable = struggledLines.length
-    ? tableHtml(
-        'Struggled with in the latest run',
-        ['Verbal scenario', 'Guidelines'],
-        struggledLines,
-      )
-    : '';
-  return `    ${scenarioTilesHtml(totals, total)}
-    ${competenciesHtml(competencies)}
-    ${scenarioGroupsHtml(groups, false)}
-    <h3 class="chart-title">Guidelines struggled with</h3>
-    ${struggledHtml(struggled, false)}
-    ${lastRunTable}
-    <p class="stats-note">${SCENARIO_SCORE_NOTE} Debrief notes stay on the tracker and are not
-      shown here.</p>`;
 }
 
 /** The guidelines table of the person screen: one line for all sections, then one each. */
@@ -376,24 +225,13 @@ function quizzesHtml(quizRows, quizzesTotal) {
   const rows = quizRows.map(
     (row) =>
       `<th scope="row">${escapeHtml(`${row.number} ${row.title}`)}</th>` +
-      numberCells([
-        `${row.last}%`,
-        escapeHtml(dateText(row.lastAt)),
-        `${row.best}%`,
-        escapeHtml(dateText(row.bestAt)),
-        row.attempts,
-      ]),
+      numberCells([escapeHtml(dateText(row.lastAt)), row.attempts]),
   );
   const table = rows.length
-    ? tableHtml(
-        'Guideline quizzes completed',
-        ['Guideline', 'Most recent', 'On', 'Highest', 'On', 'Plays counted'],
-        rows,
-      )
+    ? tableHtml('Guideline quizzes completed', ['Guideline', 'Last played', 'Plays counted'], rows)
     : '';
   return `<p class="subtitle">${quizRows.length} of ${quizzesTotal} quizzes completed.</p>${table}
-    <p class="stats-note">Plays are counted only from the day the manager view was switched on.
-      Before that the app kept just the best and the most recent score of each quiz.</p>`;
+    <p class="stats-note">Plays are counted only from the day the manager view was switched on.</p>`;
 }
 
 /** A row of labelled numbers. `tiles` is [[label, value], …]. */
@@ -430,13 +268,12 @@ export function personHtml(viewer, person, overTime, staffHtml = '') {
     ['Flashcards learnt', `${flashcards.learnt} of ${flashcards.total}`],
     ['Flashcards due today', flashcards.due],
   ])}
-    <p class="stats-note">A flashcard counts as learnt while its next review is a day or more
-      after its last answer (it was answered Hard, Good or Easy). ${flashcards.started}
+    <p class="stats-note">A flashcard counts as learnt once it has been remembered often enough to
+      come back ${QUIZ_MASTERED_INTERVAL_DAYS} or more days later. ${flashcards.started}
       flashcards have been started.</p>`;
   const generalBody = tilesHtml([
     ['Marked complete, last 7 days', general.completionsLast7Days],
     ['Marked complete, last 30 days', general.completionsLast30Days],
-    ['Average highest quiz score', percentText(general.averageBestScore)],
     ['Quiz plays counted', general.quizPlaysRecorded],
   ]);
   return `${coverHtml(`Signed in as ${viewer.name}`, SIGNED_IN_BUTTONS)}
@@ -448,21 +285,18 @@ export function personHtml(viewer, person, overTime, staffHtml = '') {
         ['Guidelines complete', `${overall.complete} of ${overall.total}`],
         ['Guidelines for review', overall.review],
         ['Guideline quizzes done', `${person.quizRows.length} of ${person.quizzesTotal}`],
-        ['Average quiz score', percentText(general.averageLatestScore)],
         ['Flashcards learnt', `${flashcards.learnt} of ${flashcards.total}`],
-        ['Verbal scenarios run', `${scenarios.totals.scenariosRun} of ${scenarios.total}`],
-        ['Average verbal scenario score', percentText(scenarios.totals.averageLatest)],
+        ['Verbal scenarios run', `${scenarios.rows.length} of ${scenarios.total}`],
         ['Last active', dateText(general.lastActive)],
       ])}
-      <p class="stats-note">Guideline counts leave out the Medicines section. Average scores are
-        of the most recent quiz or scenario run.</p></section>
+      <p class="stats-note">Guideline counts leave out the Medicines section. Scores aren’t
+        shown: only the person can see their own.</p></section>
     ${staffHtml}
     <div class="accordions">
     ${accordionHtml('fold-scenarios', 'Verbal scenarios', personScenariosHtml(scenarios))}
     ${accordionHtml('fold-guidelines', 'Guidelines', guidelinesHtml(overall, person.sections))}
     ${accordionHtml('fold-quizzes', 'Guideline quizzes', quizzesHtml(person.quizRows, person.quizzesTotal))}
     ${accordionHtml('fold-medicines', 'Medicines', medicinesBody)}
-    ${accordionHtml('fold-scenario-scores', 'Verbal scenario scores', personScenarioDetailHtml(scenarios))}
     ${accordionHtml('fold-general', 'General', generalBody)}
     ${accordionHtml('fold-over-time', 'Over time', overTime)}
     </div></main>`;

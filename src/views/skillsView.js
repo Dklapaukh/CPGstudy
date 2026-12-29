@@ -60,7 +60,7 @@ import {
   LOCK_STAGE,
 } from '../entryLock.js';
 import { tabBarHtml, settingsLinkHtml } from './tabBar.js';
-import { studyOnlyHtml } from './templates.js';
+import { LOCK_ICON, studyOnlyHtml } from './templates.js';
 import { demoBannerHtml } from './demoBanner.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 import { skillsPageHtml, medicinePickerHtml, indicationHtml } from './skillsPickerView.js';
@@ -506,10 +506,6 @@ const NOTE_BUTTONS = [
   ['lesson', 'Team lesson'],
   ['privateNotes', 'Private note'],
 ];
-
-// The padlock of the private notes, on their box and their button (SK-CP).
-const LOCK_ICON = `<svg class="log-note__lock" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect
-  x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>`;
 
 /**
  * One of the notes once its button is tapped (SK-CB): its name and `body`. An empty one has an × that

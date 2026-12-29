@@ -31,10 +31,6 @@ import {
   parseDateInput,
   withScenarioRuns,
   scenarioRows,
-  scenarioGroups,
-  scenarioTotals,
-  struggledGuidelines,
-  competencyAverages,
 } from './stats.js';
 import { staffPageHtml, teamBodyHtml, personHtml, overTimeHtml } from './view.js';
 import { homeCardsHtml, backLinkHtml, studyCardHtml, deleteAccountHtml } from './actionsView.js';
@@ -76,8 +72,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const USER_HASH_PREFIX = '#user-';
 const DEFAULT_RANGE_WEEKS = 12;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-// How many struggled guidelines the Scenarios sections list.
-const STRUGGLED_SHOWN = 8;
 
 const app = document.getElementById('manager-app');
 const state = {
@@ -141,7 +135,7 @@ function content() {
 /**
  * Everything the page shows, read in one go: the viewer's name and roles,
  * a manager's team (everyone for the owner, MV-P), those people's entries (numbers only,
- * viewer_entries) and history, and the mentor links the viewer may change: their team's, or for
+ * viewer_entries) and history (viewer_history), neither with any score (MV-T), and the mentor links the viewer may change: their team's, or for
  * the owner everyone's. Mentees outside a team are never shown: mentors use the mentoring space
  * (MV-N).
  */
@@ -151,7 +145,7 @@ async function readSupabaseStats() {
     readAllRows('roles?select=role'),
     readAllRows('profiles?select=id,name&order=name'),
     readAllRows('rpc/viewer_entries?select=user_id,id,s,n,t&order=user_id,id'),
-    readAllRows(`history?select=user_id,entry_id,value,at,source&user_id=neq.${me}&order=row_id`),
+    readAllRows('rpc/viewer_history?select=user_id,entry_id,value,at,source&order=row_id'),
   ]);
   const viewer = viewerRole(roles);
   const own = profiles.find((profile) => profile.id === me);
@@ -354,13 +348,6 @@ function guidelineName(id) {
 const trackerScenarios = (index) =>
   scenarioRows(content().scenarios, state.trackers[index], historyFor(state.history, index));
 
-/** The guidelines most often struggled with by these trackers, with their names. */
-const struggledList = (trackers) =>
-  struggledGuidelines(trackers, STRUGGLED_SHOWN).map((item) => ({
-    ...item,
-    name: guidelineName(item.id),
-  }));
-
 /** Everything the person screen shows for one tracker. */
 function personSummary(index) {
   const tracker = state.trackers[index];
@@ -380,20 +367,13 @@ function personSummary(index) {
   };
 }
 
-/** The person screen's Scenarios section numbers. */
+/** The person screen's Scenarios section. */
 function personScenarios(index) {
-  const rows = trackerScenarios(index).map((row) => ({
-    ...row,
-    struggledNames: row.struggled.map(guidelineName),
-  }));
+  const rows = trackerScenarios(index);
   return {
-    totals: scenarioTotals(rows),
-    groups: scenarioGroups(content().scenarios, rows),
     rows,
     // The live scenarios they have not run, in the app's order, so the mentor can pick one.
     notRun: content().scenarios.filter((scenario) => !rows.some((row) => row.id === scenario.id)),
-    struggled: struggledList([state.trackers[index]]),
-    competencies: competencyAverages([state.trackers[index]]),
     total: content().scenarios.length,
     userId: state.trackers[index].userId,
   };
