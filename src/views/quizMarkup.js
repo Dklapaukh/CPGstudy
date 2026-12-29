@@ -1,16 +1,18 @@
 /*
  * The markup of quiz questions as learners see them: a Medicines card turned over, a guideline
- * quiz choice question and a marked ordering round. Shared by the quiz screens and the editor
+ * quiz choice or tick question and a marked ordering round. Shared by the quiz screens and the editor
  * page, so editors see exactly what learners see. Takes everything as arguments (no app state).
  * On the editor page an optional `editing` argument makes each text box clickable and puts the
  * editor's box for changing it in place of the open one: { attrs(field, index), formFor(field,
  * index) }, `field` being a question field (questionEdits.js) and `index` its place in a list.
- * Depends on logic.js, practiceLevels.js, templates.js and quizMarks.js.
+ * Depends on logic.js, practiceLevels.js, templates.js, quizMarks.js, tickOptions.js
+ * and guidelineQuizPlay.js.
  */
 import { escapeHtml } from '../logic.js';
 import { levelsLabel } from '../practiceLevels.js';
 import { blockHtml } from './templates.js';
 import { TICK, CROSS } from './quizMarks.js';
+import { tickOptionHtml } from './tickOptions.js';
 import { leadInLines } from '../guidelineQuizPlay.js';
 
 const BLANK = '____';
@@ -201,4 +203,37 @@ export function choiceQuestionHtml(step, picked, editing) {
     .join('');
   return `${questionHeadHtml(step, editing)}
     <div class="choice-buttons">${buttons}</div>`;
+}
+
+/* ---------- Tick question ---------- */
+
+/** Which field and place an option edits: one of the right answers, or of the wrong ones. */
+function optionBox(step, index) {
+  const isRight = (place) => step.rightIndexes.includes(place);
+  const alike = step.choices
+    .map((_, place) => place)
+    .filter((at) => isRight(at) === isRight(index));
+  return [isRight(index) ? 'answers' : 'wrong', alike.indexOf(index)];
+}
+
+/**
+ * A "Tick all that apply" question: its prompt, its line and the options. `ticked` is the option
+ * indexes ticked; once `isChecked` each is marked right, wrong or missed.
+ */
+export function tickQuestionHtml(step, ticked, isChecked, editing) {
+  const options = step.choices.map((choice, index) => {
+    const [field, place] = optionBox(step, index);
+    return (
+      openForm(editing, field, place) ||
+      tickOptionHtml(choice, {
+        isRight: step.rightIndexes.includes(index),
+        isTicked: ticked.includes(index),
+        isChecked,
+        attributes: `data-action="guideline-quiz-tick" data-choice="${index}"`,
+        editing: boxAttrs(editing, field, place),
+      })
+    );
+  });
+  return `${questionHeadHtml(step, editing)}
+    <div class="choice-buttons">${options.join('')}</div>`;
 }

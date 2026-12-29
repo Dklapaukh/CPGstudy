@@ -20,11 +20,13 @@ export const EDIT_FIELDS = {
   card: ['prompt', 'answer'],
   order: ['title', 'steps', 'wrong'],
   number: ['answer', 'wrong'],
-  situation: ['line', 'answer', 'wrong'],
+  situation: ['line', 'answers', 'wrong'],
   'red-flag': ['answer', 'wrong'],
   'move-to': ['line', 'answer', 'wrong'],
 };
-export const LIST_FIELDS = ['steps', 'wrong'];
+export const LIST_FIELDS = ['steps', 'answers', 'wrong'];
+// Emptied, these are not an edit: wrong answers are then random, and a question needs a right one.
+const NEVER_EMPTY = ['wrong', 'answers'];
 // Wrong answers are random unless an editor chose them, so they are not compared on review.
 const UNREVIEWED_FIELD = 'wrong';
 
@@ -49,9 +51,21 @@ export function snapshot(question) {
   return fields;
 }
 
+/**
+ * An edit in today's form. Until GQ-E (29 Dec 2026) a situation question had one right `answer`;
+ * now it has a list, `answers`. Any other edit comes back as it is.
+ */
+export function currentEdit(edit) {
+  if (edit?.kind !== 'situation') return edit;
+  const withList = ({ answer, ...fields }) =>
+    answer === undefined ? fields : { ...fields, answers: [answer] };
+  return { ...withList(edit), ...(edit.was ? { was: withList(edit.was) } : {}) };
+}
+
 /** The question with an edit's fields in place, or null when the edit turns it off. */
-export function withEdit(question, edit) {
-  if (!edit) return question;
+export function withEdit(question, savedEdit) {
+  if (!savedEdit) return question;
+  const edit = currentEdit(savedEdit);
   if (edit.off) return null;
   const edited = { ...question, isEdited: true };
   EDIT_FIELDS[question.kind].forEach((name) => {
@@ -71,15 +85,14 @@ export function reviewState(question, edit) {
  * The edit that `values` ({ field: value } for the question's EDIT_FIELDS) make to a built
  * question: only the fields that differ, `off` when the question is left out, and a copy of the
  * built question to check later updates against. Null when nothing differs (no edit).
- * Empty wrong answers mean "chosen at random", so they are never an edit.
+ * Empty wrong answers mean "chosen at random", so they are never an edit; nor are no right ones.
  */
 export function editFromValues(question, values, off) {
   const edit = {};
   EDIT_FIELDS[question.kind].forEach((name) => {
     const value = values[name];
-    const isEmptyWrong = name === 'wrong' && value.length === 0;
-    if (!isEmptyWrong && JSON.stringify(value) !== JSON.stringify(question[name]))
-      edit[name] = value;
+    const isUnset = NEVER_EMPTY.includes(name) && value.length === 0;
+    if (!isUnset && JSON.stringify(value) !== JSON.stringify(question[name])) edit[name] = value;
   });
   if (off) edit.off = true;
   if (Object.keys(edit).length === 0) return null;

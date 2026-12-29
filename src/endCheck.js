@@ -10,12 +10,17 @@ import { isBenchStarted } from './drawUpBench.js';
 const hasMovedCards = ({ placed = [], discarded = [] }) =>
   discarded.length > 0 || placed.some((card, position) => card !== position);
 
-/** True when a guideline quiz play has a moved card or an answer and is not finished. */
+/** True when a guideline quiz play has a moved card, a tick or an answer and is not finished. */
 export const guidelineQuizHasAnswers = (quiz) =>
   Boolean(
     quiz &&
     !quiz.finished &&
-    (quiz.index > 0 || quiz.marked || quiz.picked !== null || hasMovedCards(quiz)),
+    (quiz.index > 0 ||
+      quiz.marked ||
+      quiz.checked ||
+      quiz.picked !== null ||
+      quiz.ticked?.length > 0 ||
+      hasMovedCards(quiz)),
   );
 
 /** True when a Medicine test has a ticked point or a checked question and is not finished. */

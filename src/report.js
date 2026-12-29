@@ -68,7 +68,9 @@ function guidelineQuizLines(quiz, step) {
     lines.push(`Question: ${step.prompt}`);
     if (step.context) lines.push(step.context);
     if (shown) lines.push(shown);
-    lines.push(`Choices: ${step.choices.join(' / ')}`, `Answer given by the app: ${step.answer}`);
+    const right = step.rightIndexes?.map((index) => step.choices[index]) ?? [step.answer];
+    lines.push(`Choices: ${step.choices.join(' / ')}`);
+    lines.push(`Answer given by the app: ${right.join(' / ')}`);
   }
   return lines;
 }

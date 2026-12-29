@@ -1,11 +1,11 @@
 /*
  * The Guideline quiz screen (address #guideline-quiz) and its button on the list screen.
  * Drawn from the state: the guideline picker when no play is running, otherwise the current
- * step (an ordering round or a choice question), and the result at the end.
+ * step (an ordering round, a choice or a tick question), and the result at the end.
  * Cards start in one list in shuffled order and are moved by dragging their grip (see
  * dragCards.js) or with the up and down arrows, which also work with a screen reader.
  * Depends on state.js, logic.js, guidelineQuizState.js, quizMarkup.js, endCheck.js, roundBar.js,
- * roundKinds.js, endQuestion.js, guidelinePickerView.js and constants.js.
+ * roundKinds.js, endQuestion.js, guidelinePickerView.js, tickAll.js and constants.js.
  */
 import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
@@ -16,8 +16,15 @@ import {
   bestScore,
   lastScore,
   percentOf,
+  isStepAnswered,
 } from '../guidelineQuizState.js';
-import { orderHeadHtml, markedRoundHtml, choiceQuestionHtml, cardTextHtml } from './quizMarkup.js';
+import {
+  orderHeadHtml,
+  markedRoundHtml,
+  choiceQuestionHtml,
+  tickQuestionHtml,
+  cardTextHtml,
+} from './quizMarkup.js';
 import { CARD_LIST } from '../guidelineQuizState.js';
 import { activitiesBackLinkHtml, activityTabBarHtml, activityTopBarHtml } from './tabBar.js';
 import { ACTIVITY_FAMILY } from '../constants.js';
@@ -29,6 +36,7 @@ import { carryOnHtml } from './carryOnView.js';
 import { lineSheetHtml } from './lineSheet.js';
 import { progressBarHtml } from './progressBar.js';
 import { justChangedClass } from '../motion.js';
+import { isExactlyRight } from '../tickAll.js';
 import { guidelinePickerHtml } from './guidelinePickerView.js';
 
 const app = document.getElementById('app');
@@ -138,6 +146,13 @@ function choiceStepHtml(step) {
   return choiceQuestionHtml(step, picked) + answer;
 }
 
+/** The step being played, by its kind. */
+function stepHtml(step) {
+  const { ticked, checked } = state.guidelineQuiz;
+  if (step.kind === 'order') return orderStepHtml(step);
+  return step.kind === 'tick' ? tickQuestionHtml(step, ticked, checked) : choiceStepHtml(step);
+}
+
 /* ---------- The bar at the foot (NV-X) ---------- */
 
 /** How the step was answered, for the bar's top line; null before it is. */
@@ -146,6 +161,10 @@ function stepVerdict(step, quiz) {
     if (!quiz.marked) return null;
     const { score, total } = quiz.marked;
     return { isRight: score === total, detail: `${score} of ${total} right` };
+  }
+  if (step.kind === 'tick') {
+    // The page marks each situation in words, as the Medicine test.
+    return quiz.checked ? { isRight: isExactlyRight(quiz.ticked, step.rightIndexes) } : null;
   }
   if (quiz.picked === null) return null;
   const isRight = step.choices[quiz.picked] === step.answer;
@@ -172,7 +191,7 @@ function quizBarHtml(step, quiz) {
     verdict,
     end: endHtml(end),
     row:
-      step.kind === 'order' && !verdict
+      step.kind !== 'choice' && !verdict
         ? mainButtonHtml({ action: 'guideline-quiz-check', text: 'Check' })
         : mainButtonHtml({
             action: 'guideline-quiz-next',
@@ -244,8 +263,7 @@ export function renderGuidelineQuizScreen() {
   let body = pickerHtml();
   if (quiz && quiz.finished) body = finishedHtml();
   else if (step) {
-    const answered = step.kind === 'order' ? Boolean(quiz.marked) : quiz.picked !== null;
-    const done = quiz.index + (answered ? 1 : 0);
+    const done = quiz.index + (isStepAnswered(quiz) ? 1 : 0);
     const progress = `${progressBarHtml('guideline-quiz', done, quiz.steps.length)}
       <p class="quiz-left">${escapeHtml(quiz.title)} · step ${quiz.index + 1} of ${
         quiz.steps.length
@@ -253,16 +271,13 @@ export function renderGuidelineQuizScreen() {
     const saved = quiz.index === 0 ? savedScoresHtml(quiz.guidelineId) : '';
     // Opened from a guideline there is no start screen, so the first step says it (MV-U).
     const isPrivateShown = quiz.index === 0 && state.guidelineQuizReturn;
-    body =
-      (isPrivateShown ? scoresPrivateHtml() : '') +
-      progress +
-      saved +
-      (step.kind === 'order' ? orderStepHtml(step) : choiceStepHtml(step));
+    body = (isPrivateShown ? scoresPrivateHtml() : '') + progress + saved + stepHtml(step);
   }
   const isRunning = Boolean(quiz && !quiz.finished);
   const marks = justChangedClass('answer-marked', 'marks--just-shown');
   // An ordering round shows the guideline's own order instead (DD-T).
-  const line = step && quiz.picked !== null ? lineSheetHtml(step.page) : '';
+  const isLineShown = step && step.kind !== 'order' && isStepAnswered(quiz);
+  const line = isLineShown ? lineSheetHtml(step.page) : '';
   const topBar = activityTopBarHtml(
     'Guideline quiz',
     ACTIVITY_FAMILY.GUIDELINES,

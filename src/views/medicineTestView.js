@@ -4,14 +4,15 @@
  * at the end with the best score.
  * Opened from a medicine guideline's "Test this medicine" (MT-H), its links lead back there.
  * Depends on state.js, logic.js, quizState.js, quizView.js, medicineTest.js,
- * medicineTestState.js, roundBar.js, roundKinds.js, endCheck.js and constants.js.
+ * medicineTestState.js, tickOptions.js, roundBar.js, roundKinds.js, endCheck.js and constants.js.
  */
 import { scoresPrivateHtml, studyOnlyHtml } from './templates.js';
 import { state } from '../state.js';
 import { escapeHtml, formatUpdatedDate } from '../logic.js';
 import { quizMedicines, getQuizSettings } from '../quizState.js';
 import { practiceLevelSelectHtml } from './quizView.js';
-import { TICK, CROSS, tickBoxHtml } from './quizMarks.js';
+import { TICK, CROSS } from './quizMarks.js';
+import { optionTextHtml, tickOptionHtml } from './tickOptions.js';
 import { lineSheetHtml } from './lineSheet.js';
 import { TEST_KIND, isRightAnswer, answeredPage } from '../medicineTest.js';
 import { currentTestQuestion, bestTestScore, medicineTestOptions } from '../medicineTestState.js';
@@ -67,42 +68,14 @@ function blankLineHtml(question) {
   )}</p>`;
 }
 
-/**
- * An option's text, escaped. A point kept with its conditions shows them under it as indented
- * bullets with the guideline's "»" marker (UR-I). Spans, not a list: a button holds no blocks.
- */
-function optionTextHtml(option, mark = '') {
-  const [first, ...conditions] = option.split('\n').map(escapeHtml);
-  const point = mark + first; // the mark ("Missed: ") stays on the point's line
-  if (!conditions.length) return point;
-  const lines = conditions
-    .map(
-      (line) =>
-        `<span class="option-line"><i class="option-line__marker" aria-hidden="true">»</i><span>${line}</span></span>`,
-    )
-    .join('');
-  return `<span class="option-text">${point}<span class="option-lines">${lines}</span></span>`;
-}
-
-/** One point of a tick question: a toggle, or once checked marked in words and colour. */
-function tickOptionHtml(question, option, index, test) {
-  const ticked = test.ticked.includes(index);
-  if (!test.checked) {
-    return `<button class="choice-button tick-button" type="button" data-action="test-tick"
-      data-option="${index}" aria-pressed="${ticked}">${tickBoxHtml(ticked)}${optionTextHtml(option)}</button>`;
-  }
-  const isRight = question.rightIndexes.includes(index);
-  let mark = '';
-  let modifier = '';
-  if (isRight) {
-    mark = ticked ? `${TICK} ` : 'Missed: ';
-    modifier = ticked ? ' choice-button--right' : ' choice-button--right choice-button--missed';
-  } else if (ticked) {
-    mark = `${CROSS} Not this one: `;
-    modifier = ' choice-button--wrong';
-  }
-  return `<button class="choice-button${modifier}" type="button" disabled>${optionTextHtml(option, mark)}</button>`;
-}
+/** One point of a tick question (see tickOptionHtml in tickOptions.js). */
+const pointHtml = (question, option, index, test) =>
+  tickOptionHtml(option, {
+    isRight: question.rightIndexes.includes(index),
+    isTicked: test.ticked.includes(index),
+    isChecked: test.checked,
+    attributes: `data-action="test-tick" data-option="${index}"`,
+  });
 
 /** One choice of a choice question: a button, or once picked marked right or wrong. */
 function choiceOptionHtml(question, option, index, test) {
@@ -152,7 +125,7 @@ function testBarHtml(question, test) {
 
 /** The question being asked. */
 function questionHtml(question, test) {
-  const optionHtml = question.kind === TEST_KIND.TICK ? tickOptionHtml : choiceOptionHtml;
+  const optionHtml = question.kind === TEST_KIND.TICK ? pointHtml : choiceOptionHtml;
   const options = question.options
     .map((option, index) => optionHtml(question, option, index, test))
     .join('');

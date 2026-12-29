@@ -1,14 +1,16 @@
 /*
- * Guideline quiz: which actions are right for more than one of a guideline's situations, so
- * "Which situation is this action for?" is never asked about them (docs/guideline-quiz.md GQ-B).
- * An action is shared when any of these is true:
- *   - another situation gives the same treatment in other words;
- *   - another situation takes it in by reference ("All treatment for severe asthma", "Cardiovert
- *     as above"), unless that situation says not to give its medicine;
- *   - it comes after a line that ends the situation ("Following chest decompression");
- *   - it is on the list checked by hand, for what the words alone do not show
- *     (content/shared-situation-actions.js).
- * New questions after a guideline update wait for a check (scripts/situationChecks.js).
+ * Guideline quiz: which of a guideline's situations each action is for, so "Which situations is
+ * this action for?" has every right answer (docs/guideline-quiz.md GQ-E). An action is right for
+ * the situation it is listed under, and for another one when any of these is true:
+ *   - that situation gives the same treatment, in the same or other words;
+ *   - that situation takes it in by reference ("All treatment for severe asthma", "Cardiovert
+ *     as above"), unless it says not to give the medicine;
+ *   - it comes after a line that ends the situations ("Following chest decompression"): it is
+ *     then for all of them.
+ * The list checked by hand (content/shared-situation-actions.js) comes before these rules: it
+ * gives the situations where the words alone mislead, and the actions not asked about. A line
+ * that only points to another situation ("Cardiovert as above") is never asked about.
+ * A guideline update that touches any of this waits for a check (scripts/situationChecks.js).
  * Pure: takes a quizzed guideline (guidelineQuizRounds.js), returns plain values.
  * Depends on constants.js, quizDoses.js, guidelineQuizRounds.js, guidelineOwnLines.js and
  * content/shared-situation-actions.js.
@@ -19,6 +21,8 @@ import { normalisedText } from './guidelineQuizRounds.js';
 import { ownLines, isOwnLine, tellingWords } from './guidelineOwnLines.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
 
+// Why an action is not asked about.
+export const LEFT_OUT = { JUDGEMENT: 'judgement', NOT_A_QUESTION: 'not a question' };
 const UNINDENTED = 0;
 // "All treatment for severe asthma", "in addition to the treatments for severe COPD", "Treat as
 // for severe croup".
@@ -97,28 +101,12 @@ function rulesOut(situation, text, medicineNames) {
   });
 }
 
-/** True when an action only refers to another situation, adding no medicine of its own. */
+/** True when an action only points to another situation, adding no medicine of its own. */
 function isOnlyReference(text, situations, index, medicineNames) {
   if (!situationReferredTo(text, situations, index)) return false;
   // "Administer adrenaline IV in addition to the treatments for severe COPD" adds its own.
   const addsItsOwn = medicineNames.some((name) => namesMedicine(text, [name]));
   return !TREATMENT_FOR_PATTERN.test(text) || !addsItsOwn;
-}
-
-/** Actions shared by reference: those taken in, and references that name no treatment. */
-function sharedByReference(situations, medicineNames) {
-  return situations.flatMap((situation, index) =>
-    situation.actions.flatMap((action) => {
-      const takenIn = action.blocks
-        .map((block) => situationReferredTo(blockText(block), situations, index))
-        .filter((source) => source && source !== situation)
-        .flatMap((source) => source.actions)
-        .filter(({ text }) => !rulesOut(situation, text, medicineNames));
-      return isOnlyReference(action.text, situations, index, medicineNames)
-        ? [action, ...takenIn]
-        : takenIn;
-    }),
-  );
 }
 
 /**
@@ -133,30 +121,73 @@ function afterTheSituation(situation, blocks) {
   );
 }
 
+/** The share of the words of two lines that is in both, from 0 to 1. */
+function likeness(line, other) {
+  const words = tellingWords(line);
+  const otherWords = tellingWords(other);
+  const shared = [...words].filter((word) => otherWords.has(word)).length;
+  return shared / Math.max(words.size, otherWords.size, 1);
+}
+
 /** True when a line of the checked list is this action, even if slightly reworded. */
-export function isListedAction(listedLine, text) {
-  const listed = tellingWords(listedLine);
-  const words = tellingWords(text);
-  const shared = [...listed].filter((word) => words.has(word)).length;
-  return shared > 0 && shared >= LISTED_WORD_SHARE * Math.max(listed.size, words.size);
+export const isListedAction = (listedLine, text) => likeness(listedLine, text) >= LISTED_WORD_SHARE;
+
+/** The entry of the checked list for an action: its own, else the one most like it, or undefined. */
+function listedEntry(entries, text) {
+  const own = entries.find(({ line }) => normalisedText(line) === normalisedText(text));
+  if (own) return own;
+  return entries
+    .filter(({ line }) => isListedAction(line, text))
+    .sort((a, b) => likeness(b.line, text) - likeness(a.line, text))[0];
+}
+
+/** The situations an action is right for by the rules above, as a Set of titles. */
+function titlesByRule(action, situations, medicineNames) {
+  const { text } = action;
+  const isSame = (other) => normalisedText(other.text) === normalisedText(text);
+  const gives = (situation) =>
+    situation.actions.some(isSame) || givesSameTreatment(situation, text, medicineNames);
+  const titles = new Set(situations.filter(gives).map(({ title }) => title));
+  situations.forEach((situation, index) => {
+    const sources = situation.actions
+      .flatMap(({ blocks }) => blocks)
+      .map((block) => situationReferredTo(blockText(block), situations, index));
+    const takesIn = sources.some((source) => source && titles.has(source.title));
+    if (takesIn && !rulesOut(situation, text, medicineNames)) titles.add(situation.title);
+  });
+  return titles;
 }
 
 /**
- * The actions of a quizzed guideline that are right for more than one of `situations` (its
- * titled rounds), as a Set of action objects. `medicineNames` is every medicine in lower case.
+ * What is asked about each action of `situations` (the titled rounds of a quizzed guideline), as
+ * a Map from the action to { titles, leftOut }: the titles of every situation it is right for, in
+ * guideline order, and why it is not asked about (LEFT_OUT), or ''. `medicineNames` is every
+ * medicine in lower case. `listed` is the list checked by hand.
  */
-export function sharedActions(quizzed, situations, medicineNames) {
-  const listed = sharedSituationActions.filter(({ guideline }) => guideline === quizzed.number);
-  const isShared = (action, situation) =>
-    listed.some(({ line }) => isListedAction(line, action.text)) ||
-    situations.some(
-      (other) => other !== situation && givesSameTreatment(other, action.text, medicineNames),
-    );
-  return new Set([
-    ...sharedByReference(situations, medicineNames),
-    ...situations.flatMap((situation) => afterTheSituation(situation, quizzed.guideline.b)),
-    ...situations.flatMap((situation) =>
-      situation.actions.filter((action) => isShared(action, situation)),
-    ),
-  ]);
+export function situationAnswers(
+  quizzed,
+  situations,
+  medicineNames,
+  listed = sharedSituationActions,
+) {
+  const entries = listed.filter(({ guideline }) => guideline === quizzed.number);
+  const allTitles = situations.map(({ title }) => title);
+  const answers = new Map();
+  situations.forEach((situation, index) => {
+    const isForAll = afterTheSituation(situation, quizzed.guideline.b);
+    situation.actions.forEach((action) => {
+      const entry = listedEntry(entries, action.text);
+      const isReference = isOnlyReference(action.text, situations, index, medicineNames);
+      const byRule = isForAll.includes(action)
+        ? new Set(allTitles)
+        : titlesByRule(action, situations, medicineNames);
+      const right = entry?.situations || [...byRule];
+      const titles = allTitles.filter((title) => right.includes(title));
+      // A situation on the list that the guideline no longer has: its set needs a new look.
+      const isBroken = titles.length < right.length;
+      const why = entry?.leftOut || (isReference && LEFT_OUT.NOT_A_QUESTION);
+      answers.set(action, { titles, leftOut: why || (isBroken ? LEFT_OUT.JUDGEMENT : '') });
+    });
+  });
+  return answers;
 }

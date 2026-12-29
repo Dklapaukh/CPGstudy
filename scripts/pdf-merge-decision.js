@@ -5,7 +5,7 @@
  * report.json is written by scripts/build-guidelines.js; the two levels files are the output of
  * scripts/practice-level-review.js on `main` and on the rebuilt content (a missing file means
  * the review could not run); check-result is "passed" or "FAILED" from `npm run check`.
- * The Guideline quiz's situation questions are checked here, in the rebuilt content
+ * The right answers of the Guideline quiz's situation questions are checked here, in the rebuilt content
  * (scripts/situationChecks.js).
  * Prints the decision as markdown for the pull request and, under GitHub Actions, writes
  * merge=true or merge=false to $GITHUB_OUTPUT. Run by .github/workflows/pdf-check.yml.

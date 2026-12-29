@@ -268,9 +268,20 @@ const LONGEST_QUOTE = 120;
 const quoted = (line) =>
   line.length > LONGEST_QUOTE ? `“${line.slice(0, LONGEST_QUOTE).trim()}…”` : `“${line}”`;
 
+// How each change of scripts/situationChecks.js is said to the owner.
+const SITUATION_CHANGES = {
+  'new situation': ({ situation }) => `a new situation to choose from, “${situation}”`,
+  'gone situation': ({ situation }) => `“${situation}” is no longer a situation`,
+  'changed situation': ({ situation }) => `something under “${situation}” changed`,
+  'new action': ({ line }) => `a new or reworded action, ${quoted(line)}`,
+  'gone action': ({ line }) => `no longer there, ${quoted(line)}`,
+  'other answers': ({ line }) => `the app now works out other right answers for ${quoted(line)}`,
+  'changed text': () => 'something outside its situations changed',
+};
+
 /**
- * Why an update waits because of the Guideline quiz's "Which situation is this action for?"
- * questions (GQ-B). Takes situationsToCheck() (scripts/situationChecks.js), or null when it could
+ * Why an update waits because of the Guideline quiz's "Which situations is this action for?"
+ * questions (GQ-E). Takes situationsToCheck() (scripts/situationChecks.js), or null when it could
  * not run. Written for the owner, who is not technical.
  */
 function situationHolds(toCheck) {
@@ -278,23 +289,20 @@ function situationHolds(toCheck) {
   const askClaude = 'Before merging, ask Claude to check';
   const holds = [];
   if (toCheck.unchecked.length) {
-    const places = toCheck.unchecked.map(({ guideline, situation, line }) =>
-      line
-        ? `${guideline}, ${situation}: ${quoted(line)}`
-        : `${guideline}: a new choice, “${situation}”`,
+    const places = toCheck.unchecked.map(
+      (each) => `${each.guideline}: ${SITUATION_CHANGES[each.change](each)}`,
     );
     holds.push(
-      'The Guideline quiz has new or reworded “Which situation is this action for?” questions. ' +
-        'Nobody has checked that each has only one right answer, so a right answer could be ' +
-        `marked wrong. ${askClaude} these: ${places.join('; ')}.`,
+      'The Guideline quiz asks “Which situations is this action for?”, and the new PDF changed ' +
+        'guidelines it asks about. Nobody has checked the right answers since, so a right answer ' +
+        `could be marked wrong. ${askClaude} these: ${places.join('; ')}.`,
     );
   }
   if (toCheck.lost.length) {
     const places = toCheck.lost.map(({ guideline, line }) => `${guideline}: ${quoted(line)}`);
     holds.push(
-      'The Guideline quiz leaves out some questions because they have more than one right answer. ' +
-        'These lines were reworded or removed in the new PDF, so their questions could come back. ' +
-        `${askClaude} them: ${places.join('; ')}.`,
+      'Some right answers in the Guideline quiz were worked out by hand from these lines, which ' +
+        `were reworded or removed in the new PDF. ${askClaude} them: ${places.join('; ')}.`,
     );
   }
   return holds;

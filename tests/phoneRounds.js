@@ -22,6 +22,10 @@ export const ACTIVITIES = [
     opening: [ready('guideline-quiz-down'), action('guideline-quiz-discard')],
     steps: [
       { press: ready('guideline-quiz-next') },
+      {
+        press: ready('guideline-quiz-tick'),
+        unless: `${action('guideline-quiz-tick')}[aria-pressed="true"]`,
+      },
       { press: ready('guideline-quiz-check') },
       { press: ready('guideline-quiz-pick') },
     ],

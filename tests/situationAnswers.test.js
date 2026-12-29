@@ -1,5 +1,5 @@
-// Tests for leaving out "Which situation is this action for?" questions with more than one right
-// answer (GQ-B): src/situationAnswers.js and content/shared-situation-actions.js.
+// Tests for the right answers of "Which situations is this action for?" (GQ-E):
+// src/situationAnswers.js and content/shared-situation-actions.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { guidelineData } from '../content/guidelines.js';
@@ -7,14 +7,14 @@ import { relatedLinks } from '../content/related.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
 import { BLOCK } from '../src/constants.js';
 import { buildPlay, guidelineQuestions, playContext } from '../src/guidelineQuizPlay.js';
-import { isListedAction, sharedActions } from '../src/situationAnswers.js';
+import { isListedAction, situationAnswers, LEFT_OUT } from '../src/situationAnswers.js';
 
 const context = playContext(guidelineData.sections, relatedLinks);
 const quizzedByNumber = (number) => context.quizzed.find((quizzed) => quizzed.number === number);
 const situationQuestions = (number) =>
   guidelineQuestions(quizzedByNumber(number), context).filter(({ kind }) => kind === 'situation');
-const isAsked = (number, start) =>
-  situationQuestions(number).some(({ line }) => line.startsWith(start));
+const questionAbout = (number, start) =>
+  situationQuestions(number).find(({ line }) => line.startsWith(start));
 
 /** A made-up guideline as the quiz holds it: { title: [action, …] } and its content blocks. */
 function madeUp(titlesAndActions) {
@@ -29,66 +29,101 @@ function madeUp(titlesAndActions) {
   return { id: 'made-up', number: '99.9', rounds, guideline: { b: blocks } };
 }
 
-const sharedTexts = (quizzed) =>
-  [...sharedActions(quizzed, quizzed.rounds, ['adrenaline', 'midazolam', 'clopidogrel'])].map(
-    (action) => action.text,
+const MEDICINES = ['adrenaline', 'midazolam', 'clopidogrel'];
+/** The answers of a made-up guideline as { action: [titles] or why it is left out }. */
+const answersOf = (quizzed, listed = []) =>
+  Object.fromEntries(
+    [...situationAnswers(quizzed, quizzed.rounds, MEDICINES, listed)].map(
+      ([{ text }, { titles, leftOut }]) => [text, leftOut || titles],
+    ),
   );
+/** The actions of a made-up guideline that are right for more than one situation. */
+const sharedTexts = (quizzed) =>
+  Object.entries(answersOf(quizzed))
+    .filter(([, answer]) => Array.isArray(answer) && answer.length > 1)
+    .map(([text]) => text);
 
-test('an action that is right for another situation too is not asked about', () => {
-  const removed = [
-    ['2.1', 'Follow the patient’s asthma action plan'],
-    ['2.1', 'Administer an oral steroid'],
-    ['2.1', 'Administer a steroid'],
-    ['2.1', 'Administer magnesium IV'],
-    ['2.1', 'Administer adrenaline IM'],
-    ['2.1', 'Administer bronchodilators'],
-    ['2.1', 'All treatment for severe asthma'],
-    ['2.2', 'Administer 40 mg of prednisone PO'],
-    ['2.2', 'Administer a steroid'],
-    ['2.2', 'Administer magnesium IV'],
-    ['2.7', 'Administer prednisolone syrup PO'],
-    ['3.8', 'Administer 300 mg of amiodarone IV'],
-    ['3.8', 'Administer a further 150 mg of amiodarone IV'],
-    ['3.8', 'Cardiovert'],
-    ['3.8', 'Administer a ‘dissociative dose‘ of ketamine'],
-    ['4.18', 'Administer 1 g cefazolin IV'],
-    ['2.2', 'Follow the patient’s COPD action plan'],
-    ['7.3', 'Clamp and cut the cord at 2-3 minutes'],
-    ['7.3', 'Titrate oxygen flow'],
-    ['11.1', 'Assess for signs or symptoms of hypothermia'],
-    ['11.3', 'Cool the patient'],
-    ['11.3', 'Administer 0.9% sodium chloride IV:'],
-    ['5.1', 'Administer midazolam if droperidol is ineffective'],
-    ['5.1', 'Administer droperidol if olanzapine'],
-    ['11.4', 'Keep the patient supine'],
-    ['11.4', 'Gain IV access'],
-    ['11.3', 'Measure the temperature'],
-    ['12.3', 'Administer adrenaline IN'],
+const ASTHMA = ['Mild to moderate asthma', 'Severe asthma', 'Immediately life-threatening asthma'];
+const COPD = ['Mild to moderate COPD', 'Severe COPD', 'Imminent respiratory arrest'];
+const DYSTOCIA = 'Shoulder dystocia';
+const NOT_APPEARING = 'If the baby is not appearing at the vaginal opening';
+const APPEARING = 'If the baby is appearing at the vaginal opening';
+const CORD = 'Prolapsed umbilical cord';
+
+test('each question has every situation the guideline gives the action for', () => {
+  const expected = [
+    ['2.1', 'Administer magnesium IV', ASTHMA.slice(1)],
+    ['2.1', 'Administer a steroid', ASTHMA],
+    ['2.1', 'Administer 5 mg of nebulised salbutamol', ASTHMA],
+    ['2.1', 'Administer adrenaline IV', ASTHMA.slice(2)],
+    ['2.2', 'Titrate oxygen administration', COPD],
+    ['2.2', 'Administer magnesium IV', COPD.slice(1)],
+    ['2.2', 'Consider 0.5 mg of midazolam IV', [COPD[1]]],
+    ['2.2', 'Do not administer midazolam', [COPD[2]]],
+    ['2.2', 'Administer adrenaline IV in addition', [COPD[2]]],
+    ['3.4', 'Administer 300 mg of clopidogrel PO', ['Fibrinolysis if aged less than 75 years']],
+    [
+      '3.4',
+      'Do not administer enoxaparin IV',
+      ['Fibrinolysis if aged greater than or equal to 75 years'],
+    ],
+    ['8.7', 'Prepare for newborn resuscitation', [DYSTOCIA, NOT_APPEARING, APPEARING, CORD]],
+    // The mother pushes at every step of shoulder dystocia.
+    ['8.7', 'Instruct the patient not to push', [NOT_APPEARING, CORD]],
+    [
+      '11.4',
+      'Place in a warm environment',
+      ['Mild hypothermia', 'Moderate to severe hypothermia', 'Cardiac arrest'],
+    ],
   ];
-  removed.forEach(([number, start]) =>
-    assert.equal(isAsked(number, start), false, `${number} ${start}`),
+  expected.forEach(([number, start, answers]) =>
+    assert.deepEqual(questionAbout(number, start)?.answers, answers, `${number} ${start}`),
+  );
+  assert.equal(questionAbout('4.18', 'Administer 1 g cefazolin IV').answers.length, 2);
+});
+
+test('arguable actions and lines that are no question are not asked about', () => {
+  const leftOut = [
+    ['2.1', 'Follow the patient’s asthma action plan'],
+    ['2.1', 'All treatment for severe asthma'],
+    ['3.8', 'Administer 300 mg of amiodarone IV'],
+    ['3.8', 'Cardiovert as above'],
+    ['3.9', 'If the rhythm fails to revert'],
+    ['7.3', 'Clamp and cut the cord at 2-3 minutes'],
+    ['11.1', 'Assess for signs or symptoms of hypothermia'],
+    ['12.3', 'If the bleeding is not controlled'],
+  ];
+  leftOut.forEach(([number, start]) =>
+    assert.equal(questionAbout(number, start), undefined, `${number} ${start}`),
   );
 });
 
-test('an action that is right for one situation only is still asked about', () => {
-  const kept = [
-    ['2.1', 'Administer adrenaline IV'],
-    ['2.2', 'Do not administer midazolam'],
-    ['2.2', 'Consider 0.5 mg of midazolam IV'],
-    ['2.2', 'Administer adrenaline IV in addition'],
-    ['2.7', 'Administer 5 mg of nebulised adrenaline'],
-    ['3.4', 'Administer 300 mg of clopidogrel PO'],
-    ['3.4', 'Administer 75 mg of clopidogrel PO'],
-    ['3.4', 'Do not administer enoxaparin IV'],
-    ['3.8', 'Administer 10 mmol (2.5 g) of magnesium IV'],
-    ['3.14', 'If in VF or VT after six shocks'],
-    ['11.1', 'Assess for signs or symptoms of aspiration'],
-    ['11.3', 'Administer 0.9% sodium chloride IV if the patient has moderate hyperthermia'],
-    ['12.3', 'Administer tranexamic acid IV'],
-  ];
-  kept.forEach(([number, start]) =>
-    assert.equal(isAsked(number, start), true, `${number} ${start}`),
-  );
+test('taking leftOut from a list entry brings its question back with its situations', () => {
+  const quizzed = quizzedByNumber('2.1');
+  const plan = (list) => {
+    const answers = situationAnswers(quizzed, quizzed.rounds, context.medicineNames, list);
+    return [...answers].find(([{ text }]) => text.startsWith('Follow the patient’s'))[1];
+  };
+  assert.equal(plan(sharedSituationActions).leftOut, LEFT_OUT.JUDGEMENT);
+  const back = sharedSituationActions.map(({ leftOut, ...entry }) => entry); // eslint-disable-line no-unused-vars
+  assert.deepEqual(plan(back), { titles: ASTHMA.slice(0, 2), leftOut: '' });
+});
+
+test('the checked list: every entry is complete, and comes before the rules', () => {
+  sharedSituationActions.forEach(({ guideline, line, why, leftOut, situations, words }) => {
+    assert.ok(guideline && line && why, `${guideline} ${line}`);
+    assert.ok([undefined, ...Object.values(LEFT_OUT)].includes(leftOut), line);
+    // A judgement keeps its situations, so that bringing it back is a change of data only.
+    assert.equal(Boolean(situations?.length), leftOut !== LEFT_OUT.NOT_A_QUESTION, line);
+    assert.ok(!words || !leftOut, `${line}: words decide an answer that is asked`);
+  });
+  const quizzed = madeUp({ First: ['Sit up', 'Start transport'], Second: ['Lie down', 'Sit up'] });
+  const entry = { guideline: '99.9', line: 'Sit up', situations: ['Second'] };
+  assert.deepEqual(answersOf(quizzed)['Sit up'], ['First', 'Second']);
+  assert.deepEqual(answersOf(quizzed, [entry])['Sit up'], ['Second']);
+  // A situation that was renamed: not asked until someone has looked.
+  const renamed = { ...entry, situations: ['First', 'Third'] };
+  assert.equal(answersOf(quizzed, [renamed])['Sit up'], LEFT_OUT.JUDGEMENT);
 });
 
 test('leaving questions out keeps the ids of the others: clopidogrel’s two doses', () => {
@@ -97,6 +132,14 @@ test('leaving questions out keeps the ids of the others: clopidogrel’s two dos
     .map(({ id }) => id);
   assert.equal(ids.length, 2);
   assert.equal(ids[1], `${ids[0]}-2`);
+});
+
+test('question ids stay as they were before several answers could be right (GQ-E)', () => {
+  assert.equal(questionAbout('2.1', 'Administer magnesium IV').id, 'cpg-2-1|situation|695c06a6');
+  assert.equal(
+    questionAbout('2.2', 'Do not administer midazolam').id,
+    'cpg-2-2|situation|abac0969',
+  );
 });
 
 test('a situation that takes in another’s treatment shares it, except a medicine it rules out', () => {
@@ -108,16 +151,19 @@ test('a situation that takes in another’s treatment shares it, except a medici
       'Open the airway',
     ],
   });
-  assert.deepEqual(sharedTexts(byName), ['All treatment for severe croup.', 'Attach the monitor']);
+  assert.deepEqual(answersOf(byName), {
+    'Attach the monitor': ['Severe croup', 'Life-threatening croup'],
+    'Administer midazolam IV': ['Severe croup'],
+    'All treatment for severe croup.': LEFT_OUT.NOT_A_QUESTION,
+    'Do not administer midazolam.': ['Life-threatening croup'],
+    'Open the airway': ['Life-threatening croup'],
+  });
   const above = madeUp({
     First: ['Attach the monitor', 'Start transport'],
     Second: ['Open the airway', 'Treat as above.'],
   });
-  assert.deepEqual(sharedTexts(above), [
-    'Treat as above.',
-    'Attach the monitor',
-    'Start transport',
-  ]);
+  assert.deepEqual(sharedTexts(above), ['Attach the monitor', 'Start transport']);
+  assert.equal(answersOf(above)['Treat as above.'], LEFT_OUT.NOT_A_QUESTION);
 });
 
 test('the same step with another number, route or a “Do not” is a different step', () => {
@@ -138,9 +184,6 @@ test('the checked list: a small rewording still counts', () => {
     isListedAction('Encourage small and frequent feeds.', 'Encourage small, frequent feeds'),
   );
   assert.equal(isListedAction('Encourage small and frequent feeds.', 'Start transport'), false);
-  sharedSituationActions.forEach(({ guideline, line, why }) =>
-    assert.ok(guideline && line && why, `${guideline} ${line}`),
-  );
 });
 
 test('a route within the other line’s routes is the same step', () => {
@@ -164,7 +207,7 @@ test('references: “as described above”, “Treat as for”, and on an indent
       Stridor: ['Sit the patient up', 'Call for help'],
       'Life-threatening croup': [reference, 'Open the airway'],
     });
-    assert.deepEqual(sharedTexts(quizzed), [reference, 'Attach the monitor', 'Start transport']);
+    assert.deepEqual(sharedTexts(quizzed), ['Attach the monitor', 'Start transport']);
   });
   const indented = madeUp({
     'Severe croup': ['Attach the monitor', 'Start transport'],
@@ -179,10 +222,7 @@ test('ruling out one route of a medicine leaves its other routes shared', () => 
     'Severe croup': ['Administer midazolam IV', 'Administer midazolam IM'],
     'Life-threatening croup': ['All treatment for severe croup.', 'Do not administer midazolam IM'],
   });
-  assert.deepEqual(sharedTexts(ruledOut), [
-    'All treatment for severe croup.',
-    'Administer midazolam IV',
-  ]);
+  assert.deepEqual(sharedTexts(ruledOut), ['Administer midazolam IV']);
 });
 
 test('“if another medicine is ineffective” is no part of the step', () => {
@@ -205,21 +245,26 @@ test('“Withhold” and “should not be administered” mean the same as “Do
   });
 });
 
-test('every quiz still plays, and a situation question has at least two choices', () => {
+test('every quiz still plays, and a situation question offers all the situations', () => {
   context.quizzed.forEach((quizzed) => {
+    const titles = quizzed.rounds.map(({ title }) => title).filter(Boolean);
     const steps = buildPlay(quizzed, context, () => 0.5);
     assert.ok(steps.length > 0, quizzed.title);
     steps
       .filter(({ type }) => type === 'situation')
-      .forEach((step) => assert.ok(step.choices.length >= 2, quizzed.title));
+      .forEach(({ kind, choices, rightIndexes }) => {
+        assert.equal(kind, 'tick');
+        assert.deepEqual([...choices].sort(), [...titles].sort(), quizzed.title);
+        assert.ok(rightIndexes.length > 0, quizzed.title);
+      });
   });
-  // Cut down to one shared action, so a quiz with no situation question left is played too.
-  const bare = { ...quizzedByNumber('2.1'), number: '99.9' };
-  bare.rounds = bare.rounds.slice(0, 2).map((round) => ({
-    ...round,
-    actions: round.actions.filter(({ text }) => /steroid/.test(text)),
-  }));
-  const steps = buildPlay(bare, context, () => 0.5);
-  assert.ok(steps.length > 0);
-  assert.ok(steps.every(({ type }) => type !== 'situation'));
+});
+
+test('croup’s prednisolone is asked about only with its condition (GQ-E)', () => {
+  const lines = situationQuestions('2.7').map(({ line }) => line);
+  assert.equal(
+    lines.filter((line) => /prednisolone syrup PO if the patient can/.test(line)).length,
+    1,
+  );
+  assert.equal(lines.filter((line) => /prednisolone syrup PO\./.test(line)).length, 0);
 });

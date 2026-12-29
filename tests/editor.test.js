@@ -15,6 +15,8 @@ import {
   reviewState,
   seededRandom,
   editFromValues,
+  withEdit,
+  currentEdit,
   REVIEW,
 } from '../src/questionEdits.js';
 import {
@@ -110,16 +112,17 @@ test('guideline quiz: chosen wrong answers and steps are used; "off" drops a rou
   );
 });
 
-test('guideline quiz: a choice question uses the editor’s right and wrong answers', () => {
+test('guideline quiz: a situation question uses the editor’s right and wrong answers', () => {
   const situation = vtQuestions.find((question) => question.kind === 'situation');
-  const edits = { [situation.id]: { answer: 'Right', wrong: ['W1', 'W2'], kind: 'situation' } };
+  const edit = { answers: ['R1', 'R2'], wrong: ['W1', 'W2'], kind: 'situation' };
+  const edits = { [situation.id]: edit };
   // Every situation question but this one is turned off, so this one is always asked.
   vtQuestions
     .filter((question) => question.kind === 'situation' && question !== situation)
     .forEach((question) => (edits[question.id] = { off: true, kind: 'situation' }));
   const step = buildPlay(vt, context, fixedRandom, edits).find((s) => s.type === 'situation');
-  assert.equal(step.answer, 'Right');
-  assert.deepEqual([...step.choices].sort(), ['Right', 'W1', 'W2']);
+  assert.deepEqual([...step.choices].sort(), ['R1', 'R2', 'W1', 'W2']);
+  assert.deepEqual(step.rightIndexes.map((index) => step.choices[index]).sort(), ['R1', 'R2']);
 });
 
 /* ---------- Changing one text in place ---------- */
@@ -155,13 +158,50 @@ test('in place: one step changes or, emptied, goes; the other fields stay as bui
 });
 
 test('in place: changing a random wrong answer keeps the others shown', () => {
-  const situation = vtQuestions.find((question) => question.kind === 'situation');
-  const item = plainItem(situation);
+  const choice = vtQuestions.find((question) => question.kind === 'number');
+  const item = plainItem(choice);
   const shown = shownWrong(item.preview);
   assert.ok(shown.length > 0);
   assert.equal(boxText(item, 'wrong', 0), shown[0]);
   assert.deepEqual(boxValues(item, 'wrong', 0, 'Made up').wrong, ['Made up', ...shown.slice(1)]);
-  assert.equal(boxValues(item, 'answer', 0, '').answer, situation.answer, 'a question needs one');
+  assert.equal(boxValues(item, 'answer', 0, '').answer, choice.answer, 'a question needs one');
+});
+
+test('in place: a right situation changes, or goes and is then a wrong one', () => {
+  const situation = vtQuestions.find(
+    ({ kind, answers }) => kind === 'situation' && answers.length === 2,
+  );
+  const item = plainItem(situation);
+  const { step } = item.preview;
+  assert.equal(item.preview.kind, 'tick');
+  const first = step.choices[step.rightIndexes[0]];
+  const other = situation.answers.find((answer) => answer !== first);
+  assert.equal(boxText(item, 'answers', 0), first);
+  const same = boxValues(item, 'answers', 0, first);
+  assert.equal(editFromValues(situation, same, false), null, 'saved unchanged: no edit');
+  assert.ok(boxValues(item, 'answers', 0, 'Made up').answers.includes('Made up'));
+  const without = boxValues(item, 'answers', 0, '');
+  assert.deepEqual(without.answers, [other]);
+  const live = withEdit(situation, editFromValues(situation, without, false));
+  assert.ok(shownWrong(questionPreview(situation.id, live)).includes(first));
+  const last = { ...item, live, preview: questionPreview(situation.id, live) };
+  assert.deepEqual(boxValues(last, 'answers', 0, '').answers, [other], 'a question needs one');
+});
+
+test('an edit from when a situation question had one answer still works', () => {
+  const [single, several] = [1, 2].map((count) =>
+    vtQuestions.find(({ kind, answers }) => kind === 'situation' && answers.length === count),
+  );
+  const oldEdit = ({ line, answers }) => ({
+    kind: 'situation',
+    line: 'Reworded',
+    was: { line, answer: answers[0] },
+  });
+  const saved = cleanEdits({ [single.id]: { ...oldEdit(single), answer: 'Mine' } })[single.id];
+  assert.deepEqual(saved.answers, ['Mine'], 'the daily copy keeps it');
+  assert.deepEqual(withEdit(single, { ...oldEdit(single), answer: 'Mine' }).answers, ['Mine']);
+  assert.equal(reviewState(single, currentEdit(oldEdit(single))), REVIEW.NONE);
+  assert.equal(reviewState(several, currentEdit(oldEdit(several))), REVIEW.CHANGED);
 });
 
 /* ---------- The daily copy ---------- */
