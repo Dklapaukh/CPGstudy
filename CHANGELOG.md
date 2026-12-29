@@ -7,6 +7,7 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 - 2026-12-29: A walkthrough on a first visit to the demo: nine cards with real screens, ending in Get the app. Skip on every card; "Take the tour"
   on the demo opens it again (feature 60, `docs/walkthrough.md`).
+- 2026-12-29: The walkthrough's cards say about half as much, and the flashcards card names spaced repetition (WT-G).
 - 2026-12-29: Verbal scenarios: a run for someone else is sent to them by name or email, and goes in their record once they add it, in place of
   the 6-letter run code (feature 58, CS-I, CS-J, `docs/custom-scenarios.md`). Needs a database change.
 - 2026-12-29: Guideline quiz: "Which situation is this action for?" is no longer asked when another situation is right too (113 of 195 left

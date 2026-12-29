@@ -165,6 +165,14 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 1. **The looks of Skills, Mentoring and any other screen** outside Guidelines and Activities (DD-O): they need
    more work and may each have their own theme. Options to be drawn in a third prototype round.
 
+From the owner's preview check (29 Dec 2026):
+
+- **Walkthrough:** "it does open immediately which probably shouldnt happen". When should it open?
+- **Notifications:** "Can we make notifications default to on?" The kinds are on by themselves once a phone allows them; a phone allows them only after
+  a tap and its own question, so the app has to ask. Where?
+- **Guideline quiz:** "I may have misunderstood the guideline quiz questions, shouldnt it just give the option for every situation where its called
+  for?" This would replace GQ-B's leaving out: tick every situation, or accept any right one? What about the arguable ones?
+
 Later, no answer needed yet:
 
 - A better layout for Download my data.
@@ -180,13 +188,8 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **90.** On https://preview.uptoscratch.org.nz, with your accounts Test and Test1 on two phones or browsers. Then say "release", or what to change.
-    (a) Test1: Settings › Notifications and roster, turn on "Verbal scenario runs". (b) Test: Activities › Verbal scenarios, open any scenario, Finish
-    scenario, "Save this run to" › Someone else, type Test1's email, Find, tap the name, rate one thing, Save the run: "Sent". (c) Test: "Sent,
-    waiting for an answer", at the foot of Verbal scenarios, shows no score. (d) Test1: the notification names Test only; tap it, then Add to
-    my record. (e) Send another and try No thanks, and one more and try Withdraw. (f) Guideline quiz, asthma: no question asks which
-    situation magnesium or a steroid is for. (g) In a private window, open the preview: the walkthrough shows. Try Next, a swipe and the phone's
-    Back, then Skip; tap "Take the tour" and go to the last card, Get the app.
+- **90.** Checked on the preview, 29 Dec 2026: the walkthrough "works" and scenario run notifications "worked". To answer: the questions in 8.3 on when
+    the walkthrough opens, notifications and the Guideline quiz. Then say "release", with your yes to the live database change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -274,6 +277,10 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 10. **Faster checks.** Running four test files at once instead of two takes about a third off the time, but on 29 Dec 2026 it made one test fail
     falsely while other work was running, so it stays at two (`--test-concurrency` in `package.json`). First replace the fixed waits in
     the tests.
+
+11. **Close at the top left often does nothing** (owner, 29 Dec 2026, "Not to fix now"): "when the app open on an activity or form the close button on
+    the top left often doesn't work but the phones native back button does". Not looked into. Start with what happens when the app opens
+    straight on such a screen, or is reloaded there: `goBackTo`, `closeLayer` and `takeUpLayer` in `src/screenTrail.js`.
 
 Smaller releases: the owner prefers fewer, larger ones, so users see fewer changes; to be weighed per release.
 

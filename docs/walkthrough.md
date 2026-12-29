@@ -48,6 +48,8 @@ runs, so they are right on the day they are taken; retake them after a guideline
   banner stays. "Not now" on Get the app still means never ask again (GA-F).
 - WT-D (Claude): one idea a card, so nine; the streak and mentoring are apart, as one picture could not show both.
 - WT-E (Claude): someone who saw the demo before this feature gets it once too, on their next visit.
+- WT-G (owner, 29 Dec 2026, after the preview: "works"): "the amount of text can be reduced. Medicine flashcards don't need to mention the mountain
+  just say something about evidence based spaced repetition like anki". Claude: one or two short sentences a card.
 - WT-F (Claude): it says "quiz scores", as whoever runs a verbal scenario with you knows how that went (MV-U).
 
 Rejected: a guide over the live demo, and bold posters with drawings (the other two looks).
