@@ -3,7 +3,7 @@
  * row (NV-B), then the Anonymised jobs links once their addresses are real (NV-C).
  * The Guideline of the day card takes Today's study's place until it is done (feature 33).
  * Drawn from the state. Depends on quizState.js, todayStudy.js, guidelines.js, logic.js,
- * guidelineOfDayCard.js, carryOnView.js, templates.js and tabBar.js.
+ * guidelineOfDayCard.js, carryOnView.js, runOffers.js, templates.js and tabBar.js.
  */
 import { demoBannerHtml } from './demoBanner.js';
 import { currentStudyPlan } from '../quizState.js';
@@ -13,6 +13,7 @@ import { addressesAreReal, plural, escapeHtml } from '../logic.js';
 import { quizIconHtml } from './templates.js';
 import { guidelineOfDayHtml } from './guidelineOfDayCard.js';
 import { carryOnLine } from './carryOnView.js';
+import { waitingRuns } from '../runOffers.js';
 import { topBarHtml, tabBarHtml } from './tabBar.js';
 import {
   TAB,
@@ -46,6 +47,14 @@ function medicinesDetail() {
   return waiting
     ? `${plural(waiting, 'card')} to study today`
     : 'Flashcards that come back when due';
+}
+
+/** Verbal scenarios' line: the runs someone sent that wait for an answer (CS-I), or what they are. */
+function scenariosDetail() {
+  const waiting = waitingRuns().length;
+  return waiting
+    ? `${plural(waiting, 'run')} waiting for your answer`
+    : 'Jobs talked through with a mentor, then a debrief';
 }
 
 /**
@@ -97,7 +106,7 @@ const QUIZ_ROWS = [
     href: `#${SCENARIOS_HASH}`,
     icon: 'pulse',
     name: 'Verbal scenarios',
-    detail: 'Jobs talked through with a mentor, then a debrief',
+    detail: scenariosDetail,
     family: ACTIVITY_FAMILY.SCENARIOS,
   },
 ];

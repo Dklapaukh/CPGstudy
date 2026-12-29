@@ -86,6 +86,14 @@ export function setSkillsNews(check) {
   skillsNews = check;
 }
 
+// And whether the Activities tab has any: a scenario run someone sent, to answer (CS-I).
+let activitiesNews = () => false;
+
+/** Sets the check for the Activities tab's dot, as setSkillsNews. */
+export function setActivitiesNews(check) {
+  activitiesNews = check;
+}
+
 const NEWS_DOT = '<span class="tab-bar__dot" aria-hidden="true"></span>';
 const NEWS_WORDS = '<span class="visually-hidden"> (new)</span>';
 
@@ -102,9 +110,11 @@ function tabLinksHtml(activeTab, newsTabs) {
 
 /** The bottom tab bar, with `activeTab` marked as the current page. */
 export function tabBarHtml(activeTab) {
-  const newsTabs = [hasMentoringNews() && TAB.MENTORING, skillsNews() && TAB.SKILLS].filter(
-    (tab) => tab && tab !== activeTab,
-  );
+  const newsTabs = [
+    hasMentoringNews() && TAB.MENTORING,
+    skillsNews() && TAB.SKILLS,
+    activitiesNews() && TAB.ACTIVITIES,
+  ].filter((tab) => tab && tab !== activeTab);
   return `<nav class="tab-bar" aria-label="Sections of the app" data-tab="${activeTab}">${tabLinksHtml(
     activeTab,
     newsTabs,

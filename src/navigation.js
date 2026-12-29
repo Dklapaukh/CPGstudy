@@ -45,6 +45,8 @@ import {
 } from './skillsEvents.js';
 import { syncDebriefs } from './debriefState.js';
 import { syncSharedJobs } from './sharedJobsState.js';
+import { syncRunOffers } from './runOffers.js';
+import { redrawRunOffers } from './runOfferEvents.js';
 import { checkNoticePhone, leaveNoticePhone } from './noticeState.js';
 import { checkThisPhone } from './reminderState.js';
 import { endPushAtSignOut } from './pushSetup.js';
@@ -245,7 +247,11 @@ function keepScenarioReturn(id, scenario) {
 function takeRunFor(address) {
   const [id, mentee] = address.split(RUN_FOR_MARKER);
   if (mentee === undefined) return id;
-  Object.assign(state, { runFor: { scenarioHash: id, mentee }, runForCode: false });
+  Object.assign(state, {
+    runFor: { scenarioHash: id, mentee },
+    runForOther: false,
+    runPerson: null,
+  });
   history.replaceState(history.state, '', `${location.pathname}${location.search}#${id}`);
   return id;
 }
@@ -288,7 +294,7 @@ function drawScreen() {
   const index = guidelines.findIndex((guideline) => guideline.id === id);
   const scenario = scenarioFromHash(id);
   keepScenarioReturn(id, scenario);
-  if (isTabHome(id)) Object.assign(state, { runFor: null, runForCode: false });
+  if (isTabHome(id)) Object.assign(state, { runFor: null, runForOther: false, runPerson: null });
   if (index < 0 && id && app.querySelector('.guideline-row')) state.listScrollY = window.scrollY;
   if (index >= 0) {
     // Remember where the list was scrolled to, so Back returns to the same place.
@@ -346,8 +352,10 @@ function drawScreen() {
   } else if (id === SCENARIOS_HASH || scenario) {
     if (scenario) renderScenario(scenario);
     else {
+      Object.assign(state, { runOfferMessage: null, runSentMessage: '' }); // each said once
       renderScenarioList();
       refreshCustomScenariosOnList(); // custom scenarios written or run elsewhere (CS-A)
+      syncRunOffers(redrawAfterRunOffers, { isNow: true }); // runs sent to this person, or by them (CS-I)
     }
     window.scrollTo(0, 0);
   } else if (isMentoringAddress(id)) {
@@ -439,6 +447,7 @@ export function enterTracker(keepAddress = false) {
   loadMentorsOnce(redrawMentoringNews); // the Mentoring tab's dot, when the other person changed something
   syncDebriefs(redrawAfterDebriefs); // debriefs into the skills log, and the Skills tab's dot (SK-AK)
   syncSharedJobs(redrawAfterDebriefs); // jobs others logged with this person, and the dot
+  syncRunOffers(redrawAfterRunOffers); // scenario runs to answer, and the Activities tab's dot (CS-I)
   checkThisPhone(() => {}); // the reminder, ended here by a sign-out (NT-E)
   checkNoticePhone(); // notifications about jobs and debriefs (feature 41)
   readMentoringAhead(); // so the Mentoring tab opens at once (MS-AH)
@@ -455,6 +464,14 @@ export function redrawMentoringNews() {
 export function redrawAfterDebriefs() {
   if (state.screen !== SCREEN.TRACKER) return;
   if (isSkillsShowing()) renderSkills();
+  else refreshTabBar();
+}
+
+/** After the scenario runs sent to or by this person are read (CS-I): where they show, else the tab's dot. */
+export function redrawAfterRunOffers() {
+  if (state.screen !== SCREEN.TRACKER) return;
+  redrawRunOffers();
+  if (app.querySelector('.activities-screen')) renderActivities();
   else refreshTabBar();
 }
 

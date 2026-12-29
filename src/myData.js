@@ -221,7 +221,7 @@ export const pageHtml = (title, intro, content) => `<!doctype html><html lang="e
 
 /**
  * Everything the app holds about one person. `data` is { account: { name, email }, entries, spaces:
- * [{ name, isMentor, items }], links, scenarios, sharedJobs, history, roles, phones, noticePhones, shift,
+ * [{ name, isMentor, items }], links, scenarios, sharedJobs, runOffers (my_run_offers), history, roles, phones, noticePhones, shift,
  * foundPeople }; `skillNameOf`
  * gives a listed skill's name from its id.
  */
@@ -244,6 +244,14 @@ export function myDataHtml(data, skillNameOf, now = Date.now()) {
     phonesWithReminders: data.phones.length,
     phonesWithNotifications: data.noticePhones.length,
   };
+  const runOffers = (data.runOffers || []).map(
+    ({ is_sent: isSent, name, title, run, sent_at: sent }) => ({
+      [isSent ? 'sentTo' : 'from']: name || 'Someone',
+      scenario: title,
+      sent,
+      run, // only whoever it is for can read it
+    }),
+  );
   const history = data.history.map(({ entry_id: id, value, at }) => ({
     what: entryName(id),
     value: STATUS_WORDS[value] ?? value,
@@ -259,6 +267,7 @@ export function myDataHtml(data, skillNameOf, now = Date.now()) {
       sectionHtml('Mentoring', spaces),
       sectionHtml('Verbal scenarios you wrote', valueHtml(data.scenarios)),
       sectionHtml('Jobs shared with you or by you', valueHtml(data.sharedJobs)),
+      sectionHtml('Verbal scenario runs waiting for an answer', valueHtml(runOffers)),
       sectionHtml('Scores, lists and settings', otherEntriesHtml(entries)),
       sectionHtml(
         'History of your marks and scores',

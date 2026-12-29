@@ -2,8 +2,8 @@
  * Custom verbal scenarios (CS-A, docs/custom-scenarios.md): scenarios staff write on the editors'
  * form and run themselves, kept in the custom_scenarios table and on this phone by account
  * (CUSTOM_SCENARIOS_KEY), so they open without signal. "Mine" are those this account wrote; "shared"
- * are those someone else wrote and ran with this person (their run was saved here by a run code
- * or by a mentor). A suggested one goes to the editors, who may add it to the bank.
+ * are those someone else wrote and ran with this person (their run was added here from a request
+ * or saved by a mentor). A suggested one goes to the editors, who may add it to the bank.
  * Depends on state.js, supabaseData.js, scenarioEdits.js, guidelines.js and constants.js.
  */
 import { state } from './state.js';
@@ -116,13 +116,18 @@ async function readShared(ids) {
 
 /**
  * Reads this account's custom scenarios again: its own, and the others' that have runs here and
- * are not in `bankIds`. Resolves to true when what is kept changed. Rejects when offline.
+ * are not in `bankIds`. `justAdded` are scenarios with a run added here (CS-I) that has not synced to this phone
+ * yet. Resolves to true when what is kept changed. Rejects when offline.
  */
-export async function refreshCustomScenarios(bankIds) {
+export async function refreshCustomScenarios(bankIds, justAdded = []) {
   if (!state.isAccount) return false;
   const mine = await readMine();
   const known = [...bankIds, ...mine.map((each) => each.scenario.id)];
-  const shared = await readShared(unknownRunIds(Object.keys(state.entries), known));
+  const runs = [
+    ...justAdded.map((id) => SCENARIO_RUN_ENTRY_PREFIX + id),
+    ...Object.keys(state.entries),
+  ];
+  const shared = await readShared([...new Set(unknownRunIds(runs, known))]);
   const record = { mine, shared };
   const changed = JSON.stringify(record) !== JSON.stringify(customScenarios());
   if (changed) keep(record);

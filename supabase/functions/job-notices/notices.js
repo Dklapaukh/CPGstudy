@@ -32,6 +32,12 @@ const WORDS = {
   mentor_debrief: (name) => [`${name} logged a debrief with you`, 'Tap to see it in your log.'],
   // To the owner and managers (SK-CL).
   shift: (name) => [`${name} chose a shift colour`, 'Tap to say whether it is right.', 'manager'],
+  // Never which scenario or how it went (CS-I).
+  run: (name) => [
+    `${name} ran a verbal scenario with you`,
+    'Tap to see it and add it to your record.',
+    'scenarios',
+  ],
 };
 
 /**

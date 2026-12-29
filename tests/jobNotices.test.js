@@ -18,6 +18,7 @@ import {
 } from '../supabase/functions/job-notices/webPush.js';
 import { PUSH_PUBLIC_KEY } from '../src/constants.js';
 import { ACCEPTED_MESSAGE } from '../src/acceptedJobs.js';
+import { RUN_SENT_MESSAGE } from '../src/runOffers.js';
 
 const NOW = Date.parse('2026-12-25T00:00:00Z');
 
@@ -61,6 +62,9 @@ test('each kind says who, and nothing of the job', () => {
   const shift = noticeWords({ kind: 'shift', from_name: 'Dana' });
   assert.equal(shift.title, 'Dana chose a shift colour');
   assert.equal(shift.page, 'manager', 'opens where it is confirmed (SK-CL)');
+  const run = noticeWords({ kind: 'run', from_name: 'Dana', job: 'x' });
+  assert.equal(run.title, 'Dana ran a verbal scenario with you');
+  assert.deepEqual([run.page, run.job], ['scenarios', undefined], 'answered in the app (CS-I)');
   assert.equal(noticeWords({ kind: 'from-later' }), null);
 });
 
@@ -259,6 +263,7 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
   push({ title: 'Dana logged a job with you', body: 'Tap to check it.' });
   push(null);
   push({ title: 'Dana chose a shift colour', page: 'manager' });
+  push({ title: 'Dana ran a verbal scenario with you', page: 'scenarios' });
   await Promise.all(waits);
   assert.equal(shown[0].title, 'Dana logged a job with you');
   assert.equal(shown[0].tag, undefined, 'one for each job, never replacing another');
@@ -274,7 +279,37 @@ test('the phone shows it, and a tap opens Skills; the reminder still opens Activ
     'https://app.test/#skills',
     'https://app.test/#activities',
     'https://app.test/manager.html#shifts',
+    'https://app.test/#scenarios',
   ]);
+});
+
+test('an open app is told of a scenario run as it comes and when it is tapped, and of nothing else (CS-J)', async () => {
+  const heard = {};
+  const told = [];
+  const open = { url: 'https://app.test/#scenarios', postMessage: (message) => told.push(message) };
+  Object.assign(open, { focus: async () => {}, navigate: async () => {} });
+  const self = {
+    addEventListener: (name, listener) => (heard[name] = listener),
+    registration: { scope: 'https://app.test/', showNotification: async () => {} },
+    clients: { matchAll: async () => [open], openWindow: async () => {} },
+  };
+  vm.runInNewContext(readFileSync('sw.js', 'utf8'), { self, URL, Response, console });
+  const push = async (data) => {
+    const waits = [];
+    heard.push({ data: { json: () => data }, waitUntil: (work) => waits.push(work) });
+    await Promise.all(waits);
+  };
+  await push({ title: 'Dana logged a job with you' });
+  assert.deepEqual(told, []);
+  await push({ title: 'Dana ran a verbal scenario with you', page: 'scenarios' });
+  assert.deepEqual(told, [RUN_SENT_MESSAGE]);
+  const waits = [];
+  heard.notificationclick({
+    notification: { close() {}, data: { address: './#scenarios' } },
+    waitUntil: (work) => waits.push(work),
+  });
+  await Promise.all(waits);
+  assert.deepEqual(told, [RUN_SENT_MESSAGE, RUN_SENT_MESSAGE], 'the page may have been asleep');
 });
 
 test('Add to my log on the notification notes the job for the app, and opens nothing (NT-G)', async () => {
