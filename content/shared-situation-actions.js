@@ -1,13 +1,15 @@
 /*
  * Guideline quiz: the actions whose situations the rules of src/situationAnswers.js cannot tell,
  * checked by hand against the guideline (docs/guideline-quiz.md GQ-E). One entry is
- * { guideline, line, situations, why, words?, leftOut? }:
+ * { guideline, line, situations, why, words?, leftOut?, hidesLines? }:
  *   situations  every situation the action is right for, by its title in the guideline
  *   why         what makes another situation right, wrong or arguable
  *   words       the guideline's own words that decide it; an update without them waits
  *   leftOut     'judgement': the guideline does not say outright and the owner left it out (GQ-G). To
  *               ask it, take this line out (docs/guideline-quiz.md, "Bringing one back").
  *               'not a question': the line makes no sense on its own; it has no situations
+ *               'already asked': another question of the guideline covers it
+ *   hidesLines  true: the lines under it are not the same in every right situation, so not shown
  * Any other action is asked about, with the situations found by the rules. A line still counts
  * after a small rewording; every update that touches one waits for the owner
  * (scripts/situationChecks.js). Pure data, no dependencies.
@@ -35,14 +37,23 @@ export const sharedSituationActions = [
   {
     guideline: '2.1',
     line: 'Administer an oral steroid:',
+    leftOut: 'already asked',
     situations: ['Mild to moderate asthma'],
-    why: 'Owner, 1 Jan 2027: only where it is printed. Severe and life-threatening asthma: oral only if the patient can swallow, otherwise hydrocortisone IV.',
+    why: 'Owner, 1 Jan 2027: no point asking it as well as “Administer a steroid”. Severe and life-threatening asthma: oral only if the patient can swallow, otherwise hydrocortisone IV.',
+  },
+  {
+    guideline: '2.1',
+    line: 'Administer a steroid:',
+    hidesLines: true,
+    situations: ['Mild to moderate asthma', 'Severe asthma', 'Immediately life-threatening asthma'],
+    why: 'The lines under it are for severe asthma: hydrocortisone IV is not in mild to moderate.',
   },
   {
     guideline: '2.2',
     line: 'Administer 40 mg of prednisone PO.',
+    leftOut: 'already asked',
     situations: ['Mild to moderate COPD'],
-    why: 'Owner, 1 Jan 2027: only where it is printed. Severe COPD and respiratory arrest: prednisone only if the patient can swallow, otherwise hydrocortisone IV.',
+    why: 'Owner, 1 Jan 2027: no point asking it as well as “Administer a steroid”. Severe COPD and respiratory arrest: prednisone only if the patient can swallow, otherwise hydrocortisone IV.',
   },
   {
     guideline: '2.2',
@@ -62,6 +73,13 @@ export const sharedSituationActions = [
     line: 'Follow the patient’s COPD action plan if they have one.',
     situations: ['Mild to moderate COPD'],
     why: 'Owner, 1 Jan 2027: only where it is printed. Listed only under mild to moderate, but a patient with severe COPD can have a plan too.',
+  },
+  {
+    guideline: '2.2',
+    line: 'Administer a steroid:',
+    hidesLines: true,
+    situations: ['Mild to moderate COPD', 'Severe COPD', 'Imminent respiratory arrest'],
+    why: 'The lines under it are for severe COPD: hydrocortisone IV is not in mild to moderate.',
   },
   {
     guideline: '2.3',
@@ -564,6 +582,13 @@ export const sharedSituationActions = [
     line: 'Measure the temperature every 15 minutes, or via continuous monitoring if available.',
     situations: ['Severe hyperthermia'],
     why: 'Owner, 1 Jan 2027: only where it is printed. Mild to moderate hyperthermia: every 15-30 minutes, which includes 15.',
+  },
+  {
+    guideline: '11.3',
+    line: 'Cool the patient:',
+    hidesLines: true,
+    situations: ['Mild to moderate hyperthermia', 'Severe hyperthermia'],
+    why: 'The lines under it are for mild to moderate: severe is cooled by immersion or cold towels first.',
   },
   {
     guideline: '11.4',

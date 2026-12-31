@@ -83,17 +83,16 @@ function cardBox(step, card) {
   return ['wrong', step.cards.filter((each) => each.isDistractor).indexOf(card)];
 }
 
-/**
- * A card's text; a lead-in card ("For pain:") also lists the first lines under it, in smaller
- * text, with "…" when there are more, so it says what is done.
- */
-export function cardTextHtml(card) {
-  const { lines, more } = leadInLines(card);
+/** The first lines under a lead-in (leadInLines), in smaller text, with "…" when there are more. */
+function linesUnderHtml({ lines, more }) {
   const items = [...lines.map(escapeHtml), ...(more ? ['…'] : [])];
-  const under = items.length
-    ? `<ul class="order-card-lines">${items.map((line) => `<li>${line}</li>`).join('')}</ul>`
-    : '';
-  return `<span class="order-card-text">${escapeHtml(card.text)}${under}</span>`;
+  if (items.length === 0) return '';
+  return `<ul class="order-card-lines">${items.map((line) => `<li>${line}</li>`).join('')}</ul>`;
+}
+
+/** A card's text; a lead-in card ("For pain:") also lists the first lines under it. */
+export function cardTextHtml(card) {
+  return `<span class="order-card-text">${escapeHtml(card.text)}${linesUnderHtml(leadInLines(card))}</span>`;
 }
 
 /** One marked card: right or wrong (in words, not only colour) and where it really belongs. */
@@ -158,7 +157,9 @@ function questionLineHtml(step, editing) {
   const line =
     openForm(editing, 'line') ||
     `<p class="choice-line"${boxAttrs(editing, 'line')}>${escapeHtml(step.line)}</p>`;
-  return `${context}${line}`;
+  // A play kept from before 1 Jan 2027 has no `under`.
+  const under = step.under ? linesUnderHtml(step.under) : '';
+  return `${context}${line}${under}`;
 }
 
 /** Which field and place a choice edits: the right answer, or one of the shown wrong ones. */

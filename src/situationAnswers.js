@@ -23,7 +23,11 @@ import { ownLines, isOwnLine, tellingWords } from './guidelineOwnLines.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
 
 // Why an action is not asked about.
-export const LEFT_OUT = { JUDGEMENT: 'judgement', NOT_A_QUESTION: 'not a question' };
+export const LEFT_OUT = {
+  JUDGEMENT: 'judgement',
+  NOT_A_QUESTION: 'not a question',
+  ALREADY_ASKED: 'already asked',
+};
 const UNINDENTED = 0;
 // "All treatment for severe asthma", "in addition to the treatments for severe COPD", "Treat as
 // for severe croup".
@@ -161,8 +165,9 @@ function titlesByRule(action, situations, medicineNames) {
 
 /**
  * What is asked about each action of `situations` (the titled rounds of a quizzed guideline), as
- * a Map from the action to { titles, leftOut }: the titles of every situation it is right for, in
- * guideline order, and why it is not asked about (LEFT_OUT), or ''. `medicineNames` is every
+ * a Map from the action to { titles, leftOut, hidesLines }: the titles of every situation it is
+ * right for, in guideline order; why it is not asked about (LEFT_OUT), or ''; and true when the
+ * lines under it are not shown, as they are not the same in each of those situations. `medicineNames` is every
  * medicine in lower case. `listed` is the list checked by hand.
  */
 export function situationAnswers(
@@ -187,7 +192,11 @@ export function situationAnswers(
       // A situation on the list that the guideline no longer has: its set needs a new look.
       const isBroken = titles.length < right.length;
       const why = entry?.leftOut || (isReference && LEFT_OUT.NOT_A_QUESTION);
-      answers.set(action, { titles, leftOut: why || (isBroken ? LEFT_OUT.JUDGEMENT : '') });
+      answers.set(action, {
+        titles,
+        leftOut: why || (isBroken ? LEFT_OUT.JUDGEMENT : ''),
+        hidesLines: Boolean(entry?.hidesLines),
+      });
     });
   });
   return answers;

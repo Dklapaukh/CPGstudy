@@ -5,8 +5,10 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2027-01-01: Guideline quiz: "Under which headings does this guideline give this instruction? Tick all that apply" (GQ-E, GQ-F). 179 questions, up
-  from 82, 52 of them as the owner answered (GQ-G). A PDF update that changes one of these guidelines waits for the owner.
+- 2027-01-01: Guideline quiz: a heading question that ends in a colon shows the lines under it (GQ-H); no oral steroid question beside the steroid
+  one, in asthma and COPD (GQ-I).
+- 2027-01-01: Guideline quiz: "Under which headings does this guideline give this instruction? Tick all that apply" (GQ-E, GQ-F). 177 questions, up
+  from 82, 50 of them as the owner answered (GQ-G). A PDF update that changes one of these guidelines waits for the owner.
 
 ## Release 2026-12-29, fourth (walkthrough; scenario runs as requests; notifications offered; fairer Guideline quiz)
 

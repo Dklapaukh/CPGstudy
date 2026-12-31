@@ -172,11 +172,21 @@ From the owner's preview check (29 Dec 2026), answered the same day:
 
 From the owner's quiz answers (1 Jan 2027; GQ-G in `docs/guideline-quiz.md`):
 
-- **Newborn questions.** He finds some have "taken the wrong item as the object of the question, particularly when going from additional
-  information. The blood glucose question for example would have been better to just ask when to intervene and/ or how much". No number
-  questions are made for Paediatrics (Z14). To decide: ask numbers that do not depend on weight in 7.3, such as glucose below 2.5 mmol/litre.
-- **Lines ending in a colon** ("Administer bronchodilators using one of the following:") are asked by heading without the lines under them, which
-  his checking page did show. To decide: show them, as the ordering cards do (AC-C).
+- **Newborn number questions** (7.3): he said yes to some that do not depend on weight, and sees the list first. Proposed, waiting for
+  his yes; right answer, then the wrong ones. Adrenaline doses are left out, as they go by gestation.
+  1. Glucose is given below: 2.5 mmol/litre (1.5, 3.5, 4.0).
+  2. IV glucose dose, 10%: 10 ml (2, 5, 20).
+  3. IV glucose if no rise this long after oral glucose: 20 minutes (5, 10, 30).
+  4. Repeat glucose gel every: 5-10 minutes (1-2, 15-20, 20-30).
+  5. Start CPR at a heart rate below: 60/minute (40, 80, 100).
+  6. CPR ratio: 3:1 (5:1, 15:2, 30:2).
+  7. Ventilation rate: 60/minute (20, 40, 100).
+  8. PEEP: 5 cmH₂O (2, 10, 15).
+  9. Add oxygen if the heart rate is not above 100/minute after: two minutes (one, five, ten).
+  10. Oxygen flow: 10 litres/minute (2, 5, 15).
+  11. Adrenaline IV every: four minutes (two, six, ten).
+  12. Cord, breathing adequate and heart rate 100/minute or more, at: 2-3 minutes (0-1, 5-6, 10-15).
+  13. SpO₂ aimed for ten or more minutes after birth: 90-95% (75-80, 80-85, 95-100).
 
 Later, no answer needed yet:
 

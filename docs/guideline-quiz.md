@@ -37,7 +37,8 @@
   situation heading of the guideline is offered, shuffled, with boxes to tick, then Check. One mark for exactly the right ticks; after Check each
   is marked right, "Missed:" or "Not this one:", as in the Medicine test (`src/tickAll.js`,
   `src/views/tickOptions.js`). The same format with one right answer, several or all, so it gives nothing
-  away. 179 are asked: 130 have one right answer, 49 several (27 of those, all).
+  away. 177 are asked: 128 have one right answer, 49 several (27 of those, all). A line ending in a colon shows the first 3 lines under
+  it (GQ-H).
 - Which situations are right (`src/situationAnswers.js`). By rule: the one it is listed under; one that
   gives the same treatment (GQ-A's test of telling words and medicines, its numbers and routes in the other
   line, "Do not" or "Withhold" on both or neither, and "if … is ineffective" not counted); one that takes it in
@@ -45,7 +46,7 @@
   of them when it comes after an unindented line that ends the situations ("Following chest decompression").
   The list checked by hand (`content/shared-situation-actions.js`) comes before the rules: the right situations
   with the guideline's words that decide them, or why the action is left out.
-- Left out: 17 marked `judgement` (the guideline does not say outright whether another situation is right too; the owner left them out, GQ-G)
+- Left out: 17 marked `judgement` (the guideline does not say outright whether another situation is right too; the owner left them out, GQ-G), 2 `already asked` (another question covers it, GQ-I)
   and 14 that are `not a question` (only a condition or a heading, or only pointing elsewhere: 11 on the list, 3 by rule).
 - **Bringing one back:** in `content/shared-situation-actions.js` take out its `leftOut: 'judgement'` line, set its `situations`
   to the right ones and, if the guideline has them, add the `words` that decide it; run
@@ -145,9 +146,13 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   "Under which headings does this guideline give this instruction? Tick all that apply" (was "Which situations is this action for?"). A heading
   is right when "the guideline prints it there, says the same in other words, or refers to it there": the marking did not change.
   Rejected: only where the line itself is printed. The editor page says headings too (Claude).
-- GQ-G (owner, 1 Jan 2027): he went through the 69 arguable questions one by one: 52 are asked, 17 stay out. All 52 are right only for
+- GQ-G (owner, 1 Jan 2027): he went through the 69 arguable questions one by one: 52 were asked (50 since GQ-I), 17 stay out. They are right only for
   the heading that prints the line, except further doses of nebulised salbutamol (asthma, COPD: every heading) and a newborn's SpO₂ (every
-  heading). Told that these do not fit GQ-F, he kept them: the salbutamol ones (severe says "continuous"), and four that other headings give
-  too, on a condition or by reference: asthma's oral steroid, COPD's prednisone, the neonatal mask over a stoma and adrenaline IN for a
-  nosebleed. His word on each is in its `why` in `content/shared-situation-actions.js`.
+  heading). Told that these do not fit GQ-F, he kept them: the salbutamol ones (severe says "continuous"), and two that another heading gives
+  too, on a condition or by reference: the neonatal mask over a stoma and adrenaline IN for a nosebleed. His word on each is in its `why` in `content/shared-situation-actions.js`.
+- GQ-H (owner, 1 Jan 2027, "yes"): a heading question whose line ends in a colon shows the first 3 lines under it, as the ordering cards do
+  (AC-C). Not shown for three (`hidesLines` on the checked list; Claude): "Administer a steroid" (asthma, COPD) and "Cool the patient"
+  (hyperthermia), whose lines are different under another right heading.
+- GQ-I (owner, 1 Jan 2027): "If there's a when to give steroids question there's obviously no point having a when to give oral steroids
+  question as well". Asthma's "Administer an oral steroid" is not asked, nor (Claude, same reason) COPD's "Administer 40 mg of prednisone PO".
 - T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

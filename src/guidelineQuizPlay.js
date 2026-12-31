@@ -18,8 +18,8 @@
  *   { kind: 'choice', type: 'number' | 'red-flag' | 'move-to', prompt, answer,
  *     choices, page (where its line is, see guidelineLine.js), and: context, before, after (number: the text either side of the blank) or
  *     line (move-to: the condition asked about) }
- *   { kind: 'tick', type: 'situation', prompt, line (the action), choices, rightIndexes (into
- *     choices), page }
+ *   { kind: 'tick', type: 'situation', prompt, line (the action), under (the lines under a
+ *     lead-in, see leadInLines), choices, rightIndexes (into choices), page }
  * Depends on constants.js, quizDoses.js, quizCards.js, updates.js, questionEdits.js,
  * guidelineQuizRounds.js, guidelineOwnLines.js, situationAnswers.js and guidelineQuizNumbers.js.
  */
@@ -210,13 +210,14 @@ function situationQuestions(quizzed, context) {
   if (titled.length < MIN_SITUATIONS) return [];
   const found = situationAnswers(quizzed, titled, context.medicineNames);
   const byText = new Map();
-  for (const [action, { titles, leftOut }] of found) {
+  for (const [action, { titles, leftOut, hidesLines }] of found) {
     const key = normalisedText(action.text);
     const isRepeated = byText.has(key);
     const question = byText.get(key) || {
       id: questionId(quizzed, 'situation', action.text),
       kind: 'situation',
       line: action.text,
+      blocks: hidesLines ? [] : action.blocks,
       listedUnder: titled.find(({ actions }) => actions.includes(action)).title,
       answers: titles,
       pool: titled.map(({ title }) => title),
@@ -454,6 +455,7 @@ function tickStep(question, quizzed, random) {
     type: 'situation',
     prompt: PROMPTS.situation(),
     line: withoutJoin(question.line),
+    under: leadInLines({ text: question.line, blocks: question.blocks }),
     choices,
     rightIndexes: choices.flatMap((choice, i) => (question.answers.includes(choice) ? [i] : [])),
     page: pageOf('situation', question, quizzed),

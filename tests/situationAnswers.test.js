@@ -6,7 +6,13 @@ import { guidelineData } from '../content/guidelines.js';
 import { relatedLinks } from '../content/related.js';
 import { sharedSituationActions } from '../content/shared-situation-actions.js';
 import { BLOCK } from '../src/constants.js';
-import { buildPlay, guidelineQuestions, playContext } from '../src/guidelineQuizPlay.js';
+import {
+  buildPlay,
+  guidelineQuestions,
+  leadInLines,
+  playContext,
+} from '../src/guidelineQuizPlay.js';
+import { tickQuestionHtml } from '../src/views/quizMarkup.js';
 import { isListedAction, situationAnswers, LEFT_OUT } from '../src/situationAnswers.js';
 
 const context = playContext(guidelineData.sections, relatedLinks);
@@ -92,8 +98,6 @@ test('the held-back questions have the headings the owner chose (GQ-G)', () => {
   const expected = [
     ['2.1', 'Administer further doses of nebulised salbutamol', ASTHMA],
     ['2.2', 'Administer further doses of nebulised salbutamol', COPD],
-    ['2.1', 'Administer an oral steroid', [ASTHMA[0]]],
-    ['2.2', 'Administer 40 mg of prednisone PO', [COPD[0]]],
     ['2.8', 'Administer oxygen and/or ventilate via the stoma', ['If the airway is patent']],
     ['7.3', 'Clamp and cut the cord at 2-3 minutes', [NEWBORN[1]]],
     ['7.3', 'Clamp and cut the cord immediately if this is required to enable vent', [NEWBORN[2]]],
@@ -106,9 +110,30 @@ test('the held-back questions have the headings the owner chose (GQ-G)', () => {
   );
 });
 
+test('a line ending in a colon shows the lines under it, unless they differ between headings', () => {
+  const underOf = (number, start) =>
+    leadInLines({ ...questionAbout(number, start), text: questionAbout(number, start).line });
+  assert.match(underOf('2.1', 'Administer bronchodilators').lines[0], /^Administer a beta two/);
+  assert.equal(underOf('7.3', 'Monitor and record the SpO₂').more, true);
+  assert.equal(underOf('3.8', 'Seek clinical advice').lines.length, 0);
+  [
+    ['2.1', 'Administer a steroid'],
+    ['2.2', 'Administer a steroid'],
+    ['11.3', 'Cool the patient'],
+  ].forEach(([number, start]) => assert.deepEqual(underOf(number, start).lines, [], number));
+  const steps = Array.from({ length: 40 }, () =>
+    buildPlay(quizzedByNumber('12.3'), context, Math.random),
+  ).flat();
+  const adrenaline = steps.find(({ line }) => /^Administer adrenaline IN/.test(line || ''));
+  assert.match(tickQuestionHtml(adrenaline, [], false), /<li>Administer 0\.2 mg of adrenaline/);
+});
+
 test('arguable actions and lines that are no question are not asked about', () => {
   const leftOut = [
     ['2.1', 'All treatment for severe asthma'],
+    // “Administer a steroid” already asks it.
+    ['2.1', 'Administer an oral steroid'],
+    ['2.2', 'Administer 40 mg of prednisone PO'],
     ['2.3', 'Immediate intervention is not required'],
     ['3.8', 'Cardiovert as above'],
     ['3.9', 'If the rhythm fails to revert'],
@@ -132,7 +157,7 @@ test('taking leftOut from a list entry brings its question back with its situati
   assert.equal(compressions(sharedSituationActions).leftOut, LEFT_OUT.JUDGEMENT);
   const back = sharedSituationActions.map(({ leftOut, ...entry }) => entry); // eslint-disable-line no-unused-vars
   const titles = ['If the rhythm is VF or VT', 'If torsades de pointes is present or has occurred'];
-  assert.deepEqual(compressions(back), { titles, leftOut: '' });
+  assert.deepEqual(compressions(back), { titles, leftOut: '', hidesLines: false });
 });
 
 test('the checked list: every entry is complete, and comes before the rules', () => {

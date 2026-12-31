@@ -9,7 +9,7 @@
     "actions": {
       "Follow the patient’s asthma action plan if they have one.": ["Mild to moderate asthma"],
       "Administer bronchodilators using one of the following:": ["Mild to moderate asthma"],
-      "Administer an oral steroid:": ["Mild to moderate asthma"],
+      "Administer an oral steroid:": "already asked",
       "Administer further doses of nebulised salbutamol as required.": [
         "Mild to moderate asthma",
         "Severe asthma",
@@ -71,7 +71,7 @@
         "Severe COPD",
         "Imminent respiratory arrest"
       ],
-      "Administer 40 mg of prednisone PO.": ["Mild to moderate COPD"],
+      "Administer 40 mg of prednisone PO.": "already asked",
       "Administer further doses of nebulised salbutamol as required.": [
         "Mild to moderate COPD",
         "Severe COPD",
