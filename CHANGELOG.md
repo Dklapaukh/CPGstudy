@@ -5,8 +5,8 @@ history. Entries before 19 Nov 2026 name README sections; each is now a file in 
 
 ## Unreleased
 
-- 2027-01-01: Guideline quiz: "Under which headings does this guideline give this instruction?" (GQ-F) is tick all that apply, right only with
-  every one ticked and no others (GQ-E). 127 questions, up from 82. A PDF update that changes one of these guidelines waits for the owner.
+- 2027-01-01: Guideline quiz: "Under which headings does this guideline give this instruction? Tick all that apply" (GQ-E, GQ-F). 179 questions, up
+  from 82, 52 of them as the owner answered (GQ-G). A PDF update that changes one of these guidelines waits for the owner.
 
 ## Release 2026-12-29, fourth (walkthrough; scenario runs as requests; notifications offered; fairer Guideline quiz)
 

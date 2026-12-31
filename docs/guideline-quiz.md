@@ -37,7 +37,7 @@
   situation heading of the guideline is offered, shuffled, with boxes to tick, then Check. One mark for exactly the right ticks; after Check each
   is marked right, "Missed:" or "Not this one:", as in the Medicine test (`src/tickAll.js`,
   `src/views/tickOptions.js`). The same format with one right answer, several or all, so it gives nothing
-  away. 127 are asked: 81 have one right answer, 46 several (24 of those, all).
+  away. 179 are asked: 130 have one right answer, 49 several (27 of those, all).
 - Which situations are right (`src/situationAnswers.js`). By rule: the one it is listed under; one that
   gives the same treatment (GQ-A's test of telling words and medicines, its numbers and routes in the other
   line, "Do not" or "Withhold" on both or neither, and "if … is ineffective" not counted); one that takes it in
@@ -45,7 +45,7 @@
   of them when it comes after an unindented line that ends the situations ("Following chest decompression").
   The list checked by hand (`content/shared-situation-actions.js`) comes before the rules: the right situations
   with the guideline's words that decide them, or why the action is left out.
-- Left out: 69 marked `judgement` (the guideline does not say outright whether another situation is right too)
+- Left out: 17 marked `judgement` (the guideline does not say outright whether another situation is right too; the owner left them out, GQ-G)
   and 14 that are `not a question` (only a condition or a heading, or only pointing elsewhere: 11 on the list, 3 by rule).
 - **Bringing one back:** in `content/shared-situation-actions.js` take out its `leftOut: 'judgement'` line, set its `situations`
   to the right ones and, if the guideline has them, add the `words` that decide it; run
@@ -127,9 +127,7 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   it (`src/guidelineOwnLines.js`): 65% of its telling words in one line, read with the lines it is
   indented under, and the same medicines. "Administer midazolam IV" had been marked "Not in this
   guideline" in Seizures. Red flags offered as wrong follow the same rule.
-- GQ-B (owner, 29 Dec 2026): replaced by GQ-E, except what is arguable: when unsure, an action is left out (Claude), and the
-  owner chose to leave out six ("3 a"): the asthma and COPD action plans, VT's two amiodarone doses, the cord at 2-3
-  minutes, and hypothermia in drowning.
+- GQ-B (owner, 29 Dec 2026): replaced by GQ-E and GQ-G, except that when unsure, an action is left out until the owner decides (Claude).
 - GQ-C (Claude, 29 Dec 2026): a guidelines update that changes a situation, an action, a line under one or a right
   answer, or loses a hand-listed line or its deciding words, does not publish itself. What was checked is in
   `content/situation-questions-checked.json`. Not caught: other changes outside the situations, such as in Additional information.
@@ -138,7 +136,7 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   one that measures the same thing (SpO₂, temperature, level of consciousness) as the guideline's own flags.
 - GQ-E (owner, 29 Dec 2026): "shouldnt it just give the option for every situation where its called for?" He chose: "Tick every
   situation it's called for, then Check. It's right only if you tick all of them and no others, and it shows any you
-  missed. The Medicine test already works this way." The arguable ones stay out while he decides. Claude's rules: an action is
+  missed. The Medicine test already works this way." Claude's rules, for an action he has not decided (GQ-G): an action is
   right for another situation only if the line as shown is right there too. Left out as arguable: a line that is right
   there only on a condition it does not mention, and one resting on Additional information that names no
   situation (as he chose for amiodarone). Actions right for every situation are asked, or learners would know never to tick all.
@@ -147,4 +145,9 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   "Under which headings does this guideline give this instruction? Tick all that apply" (was "Which situations is this action for?"). A heading
   is right when "the guideline prints it there, says the same in other words, or refers to it there": the marking did not change.
   Rejected: only where the line itself is printed. The editor page says headings too (Claude).
+- GQ-G (owner, 1 Jan 2027): he went through the 69 arguable questions one by one: 52 are asked, 17 stay out. All 52 are right only for
+  the heading that prints the line, except further doses of nebulised salbutamol (asthma, COPD: every heading) and a newborn's SpO₂ (every
+  heading). Told that these do not fit GQ-F, he kept them: the salbutamol ones (severe says "continuous"), and four that other headings give
+  too, on a condition or by reference: asthma's oral steroid, COPD's prednisone, the neonatal mask over a stoma and adrenaline IN for a
+  nosebleed. His word on each is in its `why` in `content/shared-situation-actions.js`.
 - T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

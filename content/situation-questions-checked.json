@@ -7,10 +7,14 @@
       "Immediately life-threatening asthma": "d364c9ec"
     },
     "actions": {
-      "Follow the patient’s asthma action plan if they have one.": "judgement",
-      "Administer bronchodilators using one of the following:": "judgement",
-      "Administer an oral steroid:": "judgement",
-      "Administer further doses of nebulised salbutamol as required.": "judgement",
+      "Follow the patient’s asthma action plan if they have one.": ["Mild to moderate asthma"],
+      "Administer bronchodilators using one of the following:": ["Mild to moderate asthma"],
+      "Administer an oral steroid:": ["Mild to moderate asthma"],
+      "Administer further doses of nebulised salbutamol as required.": [
+        "Mild to moderate asthma",
+        "Severe asthma",
+        "Immediately life-threatening asthma"
+      ],
       "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators.": [
         "Mild to moderate asthma"
       ],
@@ -60,15 +64,19 @@
       "Imminent respiratory arrest": "ab9e4f25"
     },
     "actions": {
-      "Follow the patient’s COPD action plan if they have one.": "judgement",
-      "Administer bronchodilators using one of the following:": "judgement",
+      "Follow the patient’s COPD action plan if they have one.": ["Mild to moderate COPD"],
+      "Administer bronchodilators using one of the following:": ["Mild to moderate COPD"],
       "Titrate oxygen administration, usually via nasal prongs, to an SpO₂ of 88-92% or to the patient’s usual SpO₂ if this is known.": [
         "Mild to moderate COPD",
         "Severe COPD",
         "Imminent respiratory arrest"
       ],
-      "Administer 40 mg of prednisone PO.": "judgement",
-      "Administer further doses of nebulised salbutamol as required.": "judgement",
+      "Administer 40 mg of prednisone PO.": ["Mild to moderate COPD"],
+      "Administer further doses of nebulised salbutamol as required.": [
+        "Mild to moderate COPD",
+        "Severe COPD",
+        "Imminent respiratory arrest"
+      ],
       "Consider the likelihood that transport may not be required if the patient rapidly improves with bronchodilators via an inhaler or following one dose of nebulised bronchodilators.": [
         "Mild to moderate COPD"
       ],
@@ -153,12 +161,16 @@
       "If the airway is not patent": "d8a896b1"
     },
     "actions": {
-      "Administer oxygen and/or ventilate via the stoma using a neonatal face mask if possible. If this proves difficult, consider intubation via the stoma if a tracheostomy tube is absent (or removed). This is the default route for oxygenation and ventilation as it is appropriate for both laryngectomy and tracheostomy patients.": "judgement",
+      "Administer oxygen and/or ventilate via the stoma using a neonatal face mask if possible. If this proves difficult, consider intubation via the stoma if a tracheostomy tube is absent (or removed). This is the default route for oxygenation and ventilation as it is appropriate for both laryngectomy and tracheostomy patients.": [
+        "If the airway is patent"
+      ],
       "When ventilating via the stoma, assess for a significant air leak through the mouth. If this is present, cover the stoma with an occlusive dressing and ventilate through the upper airway in the normal way.": [
         "If the airway is patent",
         "If the airway is not patent"
       ],
-      "If it is difficult to establish whether the patient has a laryngectomy or tracheostomy, provide oxygen via both the stoma and the mouth. Adding a mask to the patient’s face may achieve additional oxygenation via a partially patent upper airway in the tracheostomy patient.": "judgement",
+      "If it is difficult to establish whether the patient has a laryngectomy or tracheostomy, provide oxygen via both the stoma and the mouth. Adding a mask to the patient’s face may achieve additional oxygenation via a partially patent upper airway in the tracheostomy patient.": [
+        "If the airway is patent"
+      ],
       "Consider other causes for respiratory distress if the stoma is patent.": [
         "If the airway is patent"
       ],
@@ -170,7 +182,9 @@
         "If the airway is not patent"
       ],
       "If a suction catheter cannot be passed:": "not a question",
-      "Ventilate the patient after the tube has been removed, using one of the following techniques:": "judgement"
+      "Ventilate the patient after the tube has been removed, using one of the following techniques:": [
+        "If the airway is not patent"
+      ]
     }
   },
   "2.9": {
@@ -180,13 +194,17 @@
       "Severe bronchiolitis": "6198cccb"
     },
     "actions": {
-      "Consider administering 0.9% sodium chloride nasal drops if nasal congestion is present.": "judgement",
+      "Consider administering 0.9% sodium chloride nasal drops if nasal congestion is present.": [
+        "Mild to moderate bronchiolitis"
+      ],
       "Consider administration of paracetamol if temperature is >39°C and causing discomfort.": [
         "Mild to moderate bronchiolitis"
       ],
-      "Encourage small and frequent feeds.": "judgement",
+      "Encourage small and frequent feeds.": ["Mild to moderate bronchiolitis"],
       "Administer oxygen if required to maintain an SpO₂ of >92%. This will usually only require 0.5-1 litres/minute via nasal prongs.": "judgement",
-      "Administer salbutamol if the patient is aged greater than 12 months:": "judgement",
+      "Administer salbutamol if the patient is aged greater than 12 months:": [
+        "Severe bronchiolitis"
+      ],
       "If respiratory arrest appears imminent, consider assisting ventilation with a manual ventilation bag and mask with PEEP.": [
         "Severe bronchiolitis"
       ]
@@ -226,8 +244,12 @@
       "If torsades de pointes is present or has occurred": "2e5dffe4"
     },
     "actions": {
-      "Administer 300 mg of amiodarone IV over approximately 30 minutes.": "judgement",
-      "Administer a further 150 mg of amiodarone IV over approximately 30 minutes if the patient remains in VT.": "judgement",
+      "Administer 300 mg of amiodarone IV over approximately 30 minutes.": [
+        "If the patient is not compromised or is mildly compromised"
+      ],
+      "Administer a further 150 mg of amiodarone IV over approximately 30 minutes if the patient remains in VT.": [
+        "If the patient is not compromised or is mildly compromised"
+      ],
       "Administer a ‘dissociative dose‘ of ketamine unless unconscious, and": [
         "If the patient is moderately compromised or is severely compromised",
         "If torsades de pointes is present or has occurred"
@@ -240,7 +262,9 @@
         "If the patient is moderately compromised or is severely compromised",
         "If torsades de pointes is present or has occurred"
       ],
-      "Seek clinical advice if the rhythm does not revert.": "judgement",
+      "Seek clinical advice if the rhythm does not revert.": [
+        "If the patient is moderately compromised or is severely compromised"
+      ],
       "Cardiovert as above.": "not a question",
       "Administer 10 mmol (2.5 g) of magnesium IV over approximately 15 minutes and withhold amiodarone. Repeat once if episodes of torsades de pointes continue.": [
         "If torsades de pointes is present or has occurred"
@@ -281,7 +305,7 @@
       "If the patient is severely compromised": "71ae127b"
     },
     "actions": {
-      "Do not administer medicines for rate control.": "judgement",
+      "Do not administer medicines for rate control.": ["If the patient is mildly compromised"],
       "Seek clinical advice if the ventricular rate is predominantly greater than 130/minute, and transport time will exceed 90 minutes. Advice may include the administration of metoprolol or amiodarone.": [
         "If the patient is mildly compromised"
       ],
@@ -308,7 +332,7 @@
       "If the patient is moderately compromised": "928b48e6"
     },
     "actions": {
-      "Do not administer medicines for rate control.": "judgement",
+      "Do not administer medicines for rate control.": ["If the patient is mildly compromised"],
       "Seek clinical advice if the ventricular rate is predominately greater than 130/minute, and transport time will exceed 90 minutes. Advice may include the administration of metoprolol or amiodarone.": [
         "If the patient is mildly compromised"
       ],
@@ -363,7 +387,9 @@
       "Decompress the affected side(s) using a specific chest decompression device.": [
         "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest"
       ],
-      "Decompress the affected side(s) using finger thoracostomy in the 5 th intercostal space in the anterior axillary line, if a specific chest decompression device is not available or decompression with a device was not successful. Consider administering a dissociative dose of ketamine prior to the procedure.": "judgement",
+      "Decompress the affected side(s) using finger thoracostomy in the 5 th intercostal space in the anterior axillary line, if a specific chest decompression device is not available or decompression with a device was not successful. Consider administering a dissociative dose of ketamine prior to the procedure.": [
+        "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest"
+      ],
       "Decompress the affected side(s) using finger thoracostomy in the 5 th intercostal space in the anterior axillary line.": "judgement",
       "Administer 0.9% sodium chloride IV if the patient has signs of hypovolaemia:": [
         "If the patient is spontaneously breathing and is not peri-arrest/in cardiac arrest",
@@ -391,8 +417,10 @@
       "Severe to immediately life-threatening risk to safety": "6dd469f5"
     },
     "actions": {
-      "Attempt verbal de-escalation and move sequentially through the following steps if the level of agitation continues to pose a risk to safety.": "judgement",
-      "Involve the patient’s family/whānau where appropriate.": "judgement",
+      "Attempt verbal de-escalation and move sequentially through the following steps if the level of agitation continues to pose a risk to safety.": [
+        "Mild to moderate risk to safety"
+      ],
+      "Involve the patient’s family/whānau where appropriate.": ["Mild to moderate risk to safety"],
       "Consider calling for police assistance.": "judgement",
       "Provide safe restraint if required.": [
         "Mild to moderate risk to safety",
@@ -401,13 +429,17 @@
       "Administer olanzapine provided the patient will take an oral medicine:": [
         "Mild to moderate risk to safety"
       ],
-      "Administer droperidol if olanzapine is not administered or is ineffective:": "judgement",
-      "Administer midazolam if droperidol is ineffective:": "judgement",
+      "Administer droperidol if olanzapine is not administered or is ineffective:": [
+        "Mild to moderate risk to safety"
+      ],
+      "Administer midazolam if droperidol is ineffective:": ["Mild to moderate risk to safety"],
       "If the patient has an altered level of consciousness:": "not a question",
       "Call for urgent police assistance and consider leaving the scene.": [
         "Severe to immediately life-threatening risk to safety"
       ],
-      "Attempt verbal de-escalation and/or provide restraint only if it is safe to do so.": "judgement",
+      "Attempt verbal de-escalation and/or provide restraint only if it is safe to do so.": [
+        "Severe to immediately life-threatening risk to safety"
+      ],
       "Administer ketamine:": ["Severe to immediately life-threatening risk to safety"],
       "Seek clinical advice if the situation is not easily controlled.": "judgement",
       "Once control has been obtained:": "not a question"
@@ -422,35 +454,53 @@
       "If the heart rate is less than 60/minute": "4c2f2eed"
     },
     "actions": {
-      "Always clarify who is the team leader. If a lead maternity carer (LMC) is present, they are usually the team leader and are directing the treatment unless this responsibility is formally handed over to ambulance personnel.": "judgement",
-      "Place the baby skin to skin with the mother.": "judgement",
-      "Provide external stimulation while drying the baby.": "judgement",
-      "Maximise the external temperature and place a hat on the baby if possible.": "judgement",
-      "Continue to provide stimulation via rubbing/drying if breathing or activity is abnormal.": "judgement",
-      "Establish continual heart rate and SpO₂ monitoring if breathing or activity remain abnormal.": "judgement",
+      "Always clarify who is the team leader. If a lead maternity carer (LMC) is present, they are usually the team leader and are directing the treatment unless this responsibility is formally handed over to ambulance personnel.": [
+        "Initial actions"
+      ],
+      "Place the baby skin to skin with the mother.": ["Initial actions"],
+      "Provide external stimulation while drying the baby.": ["Initial actions"],
+      "Maximise the external temperature and place a hat on the baby if possible.": [
+        "Initial actions"
+      ],
+      "Continue to provide stimulation via rubbing/drying if breathing or activity is abnormal.": [
+        "Initial actions"
+      ],
+      "Establish continual heart rate and SpO₂ monitoring if breathing or activity remain abnormal.": [
+        "Initial actions"
+      ],
       "Move to the appropriate section below at approximately one minute.": ["Initial actions"],
       "Do not provide ventilation.": [
         "If breathing is adequate and the heart rate is greater than or equal to 100/minute"
       ],
-      "Clamp and cut the cord at 2-3 minutes.": "judgement",
+      "Clamp and cut the cord at 2-3 minutes.": [
+        "If breathing is adequate and the heart rate is greater than or equal to 100/minute"
+      ],
       "Move to the appropriate section if there is a sustained change in heart rate.": [
         "If breathing is adequate and the heart rate is greater than or equal to 100/minute",
         "If breathing is inadequate or the heart rate is 60-100/minute",
         "If the heart rate is less than 60/minute"
       ],
-      "Administer oxygen only if required to maintain a normal SpO₂.": "judgement",
-      "Clamp and cut the cord immediately if this is required to enable ventilation.": "judgement",
+      "Administer oxygen only if required to maintain a normal SpO₂.": [
+        "If breathing is adequate and the heart rate is greater than or equal to 100/minute"
+      ],
+      "Clamp and cut the cord immediately if this is required to enable ventilation.": [
+        "If breathing is inadequate or the heart rate is 60-100/minute"
+      ],
       "Ventilate at a rate of 60/minute, using PEEP set to 5 cmH₂O, initially without added oxygen.": [
         "If breathing is inadequate or the heart rate is 60-100/minute"
       ],
       "Continue to ventilate and add oxygen at 10 litres/minute if the heart rate fails to rise above 100/minute after two minutes.": [
         "If breathing is inadequate or the heart rate is 60-100/minute"
       ],
-      "Clamp and cut the cord immediately if this is required to enable CPR.": "judgement",
+      "Clamp and cut the cord immediately if this is required to enable CPR.": [
+        "If the heart rate is less than 60/minute"
+      ],
       "Start CPR at a ratio of 3:1.": ["If the heart rate is less than 60/minute"],
-      "Focus on ventilation with PEEP set to 5 cmH₂O and added oxygen at 10 litres/minute.": "judgement",
+      "Focus on ventilation with PEEP set to 5 cmH₂O and added oxygen at 10 litres/minute.": [
+        "If the heart rate is less than 60/minute"
+      ],
       "Place an SGA.": ["If the heart rate is less than 60/minute"],
-      "Consider placing an ETT.": "judgement",
+      "Consider placing an ETT.": ["If the heart rate is less than 60/minute"],
       "Gain IV access.": ["If the heart rate is less than 60/minute"],
       "Administer adrenaline IV every four minutes:": ["If the heart rate is less than 60/minute"],
       "Continue to actively focus on keeping the baby warm, for example utilise heating pads if available.": [
@@ -459,7 +509,12 @@
         "If breathing is inadequate or the heart rate is 60-100/minute",
         "If the heart rate is less than 60/minute"
       ],
-      "Monitor and record the SpO₂. Normal SpO₂ post birth:": "judgement",
+      "Monitor and record the SpO₂. Normal SpO₂ post birth:": [
+        "Initial actions",
+        "If breathing is adequate and the heart rate is greater than or equal to 100/minute",
+        "If breathing is inadequate or the heart rate is 60-100/minute",
+        "If the heart rate is less than 60/minute"
+      ],
       "Titrate oxygen flow to an SpO₂ of 90-95% ten or more minutes after birth.": "judgement",
       "Measure the blood glucose concentration if the baby’s activity is not normal, but this is not a priority if resuscitation is required. Administer glucose if the blood glucose concentration is less than 2.5 mmol/litre:": "judgement"
     }
@@ -490,7 +545,7 @@
       "Administer midazolam IM if IV access has not already been obtained:": [
         "If the patient is actively seizing"
       ],
-      "Commence transport as soon as possible.": "judgement",
+      "Commence transport as soon as possible.": ["If the patient is actively seizing"],
       "Seek urgent clinical advice if the seizure or hypertension is not rapidly controlled.": "judgement",
       "Administer levetiracetam IV if the seizure continues or recurs after the above treatment:": [
         "If the patient is actively seizing"
@@ -575,8 +630,8 @@
       ],
       "IV drugs have a very low priority.": ["If the patient is in cardiac arrest"],
       "Assess for signs or symptoms of aspiration.": ["If the patient is not in cardiac arrest"],
-      "Assess for signs of injury.": "judgement",
-      "Assess for signs or symptoms of hypothermia.": "judgement"
+      "Assess for signs of injury.": ["If the patient is not in cardiac arrest"],
+      "Assess for signs or symptoms of hypothermia.": ["If the patient is not in cardiac arrest"]
     }
   },
   "11.3": {
@@ -594,14 +649,18 @@
         "Mild to moderate hyperthermia",
         "Severe hyperthermia"
       ],
-      "Measure the temperature every 15-30 minutes until it is consistently below 38°C.": "judgement",
+      "Measure the temperature every 15-30 minutes until it is consistently below 38°C.": [
+        "Mild to moderate hyperthermia"
+      ],
       "Keep the patient supine and remove all excess clothing.": ["Severe hyperthermia"],
       "Immediately commence rapid cooling at the scene, as a higher priority than commencing transport.": [
         "Severe hyperthermia"
       ],
       "Cooling options are dependent on what is available. In order of preference:": "not a question",
       "Administer 0.9% sodium chloride IV:": "judgement",
-      "Measure the temperature every 15 minutes, or via continuous monitoring if available.": "judgement",
+      "Measure the temperature every 15 minutes, or via continuous monitoring if available.": [
+        "Severe hyperthermia"
+      ],
       "Continue cooling until the patient’s temperature is below 39°C or neurological symptoms resolve.": [
         "Severe hyperthermia"
       ],
@@ -616,19 +675,29 @@
       "Cardiac arrest": "4ffd8300"
     },
     "actions": {
-      "Actively warm the patient:": "judgement",
+      "Actively warm the patient:": ["Mild hypothermia"],
       "Encourage gentle exercise provided this is safe.": ["Mild hypothermia"],
-      "Measure the patient’s temperature every 15-30 minutes until it is consistently above 35°C.": "judgement",
+      "Measure the patient’s temperature every 15-30 minutes until it is consistently above 35°C.": [
+        "Mild hypothermia"
+      ],
       "Place in a warm environment.": [
         "Mild hypothermia",
         "Moderate to severe hypothermia",
         "Cardiac arrest"
       ],
-      "Keep the patient supine and minimise unnecessary movement.": "judgement",
+      "Keep the patient supine and minimise unnecessary movement.": [
+        "Moderate to severe hypothermia"
+      ],
       "Continually monitor the cardiac rhythm.": "judgement",
-      "Prevent further cooling by wrapping the patient in a ‘hypothermia wrap’ with a heat source (for example a heating pad/pack) against the torso, if possible.": "judgement",
-      "Gain IV access but avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present. If IV fluid is administered, ensure this is warmed using a dedicated warming device if possible.": "judgement",
-      "Measure the patient’s temperature every 15-30 minutes, or via continuous monitoring if available.": "judgement",
+      "Prevent further cooling by wrapping the patient in a ‘hypothermia wrap’ with a heat source (for example a heating pad/pack) against the torso, if possible.": [
+        "Moderate to severe hypothermia"
+      ],
+      "Gain IV access but avoid IV fluid administration unless signs of severe hypovolaemic shock are clearly present. If IV fluid is administered, ensure this is warmed using a dedicated warming device if possible.": [
+        "Moderate to severe hypothermia"
+      ],
+      "Measure the patient’s temperature every 15-30 minutes, or via continuous monitoring if available.": [
+        "Moderate to severe hypothermia"
+      ],
       "Commence CPR if it is safe and feasible to do so, while the patient is further assessed:": [
         "Cardiac arrest"
       ],
@@ -651,9 +720,15 @@
         "Moderate or severe bleeding"
       ],
       "If the bleeding is not controlled administer adrenaline IN as below.": "not a question",
-      "Instruct the patient to blow their nose to clear all blood clots.": "judgement",
-      "Administer adrenaline IN into each bleeding nostril using a mucosal atomising device, and firmly compress the fleshy part of the nose for 15 minutes:": "judgement",
-      "Administer tranexamic acid IN into each bleeding nostril using a mucosal atomising device, and firmly compress the fleshy part of the nose for 15 minutes if the bleeding does not stop or recurs:": "judgement",
+      "Instruct the patient to blow their nose to clear all blood clots.": [
+        "Moderate or severe bleeding"
+      ],
+      "Administer adrenaline IN into each bleeding nostril using a mucosal atomising device, and firmly compress the fleshy part of the nose for 15 minutes:": [
+        "Moderate or severe bleeding"
+      ],
+      "Administer tranexamic acid IN into each bleeding nostril using a mucosal atomising device, and firmly compress the fleshy part of the nose for 15 minutes if the bleeding does not stop or recurs:": [
+        "Moderate or severe bleeding"
+      ],
       "Place a nasal tamponade device if one is available.": [
         "Severe bleeding that remains uncontrolled"
       ],

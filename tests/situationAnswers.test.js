@@ -82,15 +82,39 @@ test('each question has every situation the guideline gives the action for', () 
   assert.equal(questionAbout('4.18', 'Administer 1 g cefazolin IV').answers.length, 2);
 });
 
+test('the held-back questions have the headings the owner chose (GQ-G)', () => {
+  const NEWBORN = [
+    'Initial actions',
+    'If breathing is adequate and the heart rate is greater than or equal to 100/minute',
+    'If breathing is inadequate or the heart rate is 60-100/minute',
+    'If the heart rate is less than 60/minute',
+  ];
+  const expected = [
+    ['2.1', 'Administer further doses of nebulised salbutamol', ASTHMA],
+    ['2.2', 'Administer further doses of nebulised salbutamol', COPD],
+    ['2.1', 'Administer an oral steroid', [ASTHMA[0]]],
+    ['2.2', 'Administer 40 mg of prednisone PO', [COPD[0]]],
+    ['2.8', 'Administer oxygen and/or ventilate via the stoma', ['If the airway is patent']],
+    ['7.3', 'Clamp and cut the cord at 2-3 minutes', [NEWBORN[1]]],
+    ['7.3', 'Clamp and cut the cord immediately if this is required to enable vent', [NEWBORN[2]]],
+    ['7.3', 'Clamp and cut the cord immediately if this is required to enable CPR', [NEWBORN[3]]],
+    ['7.3', 'Monitor and record the SpO₂', NEWBORN],
+    ['12.3', 'Administer adrenaline IN', ['Moderate or severe bleeding']],
+  ];
+  expected.forEach(([number, start, answers]) =>
+    assert.deepEqual(questionAbout(number, start)?.answers, answers, `${number} ${start}`),
+  );
+});
+
 test('arguable actions and lines that are no question are not asked about', () => {
   const leftOut = [
-    ['2.1', 'Follow the patient’s asthma action plan'],
     ['2.1', 'All treatment for severe asthma'],
-    ['3.8', 'Administer 300 mg of amiodarone IV'],
+    ['2.3', 'Immediate intervention is not required'],
     ['3.8', 'Cardiovert as above'],
     ['3.9', 'If the rhythm fails to revert'],
-    ['7.3', 'Clamp and cut the cord at 2-3 minutes'],
-    ['11.1', 'Assess for signs or symptoms of hypothermia'],
+    ['5.1', 'Seek clinical advice if the situation is not easily controlled'],
+    ['7.3', 'Measure the blood glucose concentration'],
+    ['11.4', 'Continually monitor the cardiac rhythm'],
     ['12.3', 'If the bleeding is not controlled'],
   ];
   leftOut.forEach(([number, start]) =>
@@ -99,14 +123,16 @@ test('arguable actions and lines that are no question are not asked about', () =
 });
 
 test('taking leftOut from a list entry brings its question back with its situations', () => {
-  const quizzed = quizzedByNumber('2.1');
-  const plan = (list) => {
-    const answers = situationAnswers(quizzed, quizzed.rounds, context.medicineNames, list);
-    return [...answers].find(([{ text }]) => text.startsWith('Follow the patient’s'))[1];
+  const quizzed = quizzedByNumber('3.14');
+  const rounds = quizzed.rounds.filter(({ title }) => title);
+  const compressions = (list) => {
+    const answers = situationAnswers(quizzed, rounds, context.medicineNames, list);
+    return [...answers].find(([{ text }]) => text.startsWith('Immediately recommence chest'))[1];
   };
-  assert.equal(plan(sharedSituationActions).leftOut, LEFT_OUT.JUDGEMENT);
+  assert.equal(compressions(sharedSituationActions).leftOut, LEFT_OUT.JUDGEMENT);
   const back = sharedSituationActions.map(({ leftOut, ...entry }) => entry); // eslint-disable-line no-unused-vars
-  assert.deepEqual(plan(back), { titles: ASTHMA.slice(0, 2), leftOut: '' });
+  const titles = ['If the rhythm is VF or VT', 'If torsades de pointes is present or has occurred'];
+  assert.deepEqual(compressions(back), { titles, leftOut: '' });
 });
 
 test('the checked list: every entry is complete, and comes before the rules', () => {

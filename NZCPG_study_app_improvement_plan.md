@@ -169,11 +169,14 @@ From the owner's preview check (29 Dec 2026), answered the same day:
 
 - Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
   every heading the guideline gives the action under (GQ-F). The first two are live; the quiz is on the preview for the next release.
-- The quiz questions marked "Judgement" (27, now 72 as every tick must be certain): "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
-  mild to moderate only ("the implication is that in severe bronchiolitis a child can't swallow oral paracetamol"); single shocks every two
-  minutes, VF or VT and torsades ("i agree with you"); place an SGA in a newborn, under 60 only ("you wouldn't use an sga for a heart rate of
-  60-100"); these three are asked. The other 69 wait for his answers (1 Jan 2027: he changed some, and will paste them) on the private page "Quiz answers to check" (his copied text says what to change;
-  how: "Bringing one back" in `docs/guideline-quiz.md`).
+
+From the owner's quiz answers (1 Jan 2027; GQ-G in `docs/guideline-quiz.md`):
+
+- **Newborn questions.** He finds some have "taken the wrong item as the object of the question, particularly when going from additional
+  information. The blood glucose question for example would have been better to just ask when to intervene and/ or how much". No number
+  questions are made for Paediatrics (Z14). To decide: ask numbers that do not depend on weight in 7.3, such as glucose below 2.5 mmol/litre.
+- **Lines ending in a colon** ("Administer bronchodilators using one of the following:") are asked by heading without the lines under them, which
+  his checking page did show. To decide: show them, as the ordering cards do (AC-C).
 
 Later, no answer needed yet:
 
@@ -190,8 +193,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **91.** Open the private page "Quiz answers to check" (https://claude.ai/artifact/Aonhu3DEQiCKSyb7HHwA1m), go through the 69 questions, tap Copy my answers and paste
-    them to Claude (8.3). Then play the quiz on the preview.
+- **91.** Play the Guideline quiz on the preview (Newborn Resuscitation and Hypothermia have the most new questions), then say "release" or what to change.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own
     private project for now (owner, 27 Dec 2026).
@@ -406,17 +408,17 @@ Goal: a programmer who does not know the project can read any function once and 
 
 ## 13. Where things stand
 
-**Now (29 Dec 2026).** Features 1 to 60 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses
+**Now (1 Jan 2027).** Features 1 to 60 are live at https://uptoscratch.org.nz (8.1), except: Anonymised jobs (23) wait for two addresses
 (8.4 item 7), and the looks of feature 37 (Phase 4) are not built, and
 feature 58's mentoring half is not started. What each release held is in `CHANGELOG.md`. Only the regular user has been told
 about the app (GA-D). The live database has every file in `supabase/changes/` up to `2026-12-29-2-run-offers.sql`.
 
-**On the preview, for the next release:** the Guideline quiz's tick-every-situation questions (8.3). `scripts/tour-pictures.js` retakes the walkthrough's
+**On the preview, for the next release:** the Guideline quiz's "Under which headings" questions, with the owner's answers (GQ-E to GQ-G). `scripts/tour-pictures.js` retakes the walkthrough's
 pictures when a pictured screen changes.
 
 **Next, in order.**
 
-1. The new quiz questions: the owner's answers (8.3), a fresh review, then the release, which also drops the run codes (8.12).
+1. The release of the new quiz questions, once the owner has tried them (8.4 item 91). It also drops the run codes (8.12).
 2. Mentoring by request (8.12, steps 2 and 3), after that release.
 3. The review panel's ideas the owner agreed with (below).
 4. Try Microsoft sign-in again (SB-Q).
