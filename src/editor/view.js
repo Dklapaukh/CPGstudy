@@ -38,14 +38,14 @@ const KIND_LABELS = {
   card: 'Medicines card',
   order: 'Ordering round',
   number: 'Number question',
-  situation: 'Which situations',
+  situation: 'Which headings',
   'red-flag': 'Red flag',
   'move-to': 'Move to guideline',
 };
 const FIELD_LABELS = {
   prompt: 'Question',
   answer: 'Right answer',
-  answers: 'Right situations',
+  answers: 'Right headings',
   title: 'Situation title',
   steps: 'Steps, in order',
   wrong: 'Wrong answers',
@@ -55,10 +55,11 @@ const FIELD_LABELS = {
 const FIELD_HINTS = {
   answer: 'Start a line with "- " for a bullet; two spaces before it for a bullet under a bullet.',
   steps: 'One step per line.',
-  answers: 'One per line. Every situation the action is for: learners must tick them all.',
+  answers:
+    'One per line. Every heading the guideline gives this under: learners must tick them all.',
   wrong: 'One per line. Leave empty to have them chosen at random each time.',
 };
-const OTHER_SITUATIONS = 'The guideline’s other situations';
+const OTHER_SITUATIONS = 'The guideline’s other headings';
 const WRONG_SITUATIONS_HINT = `One per line. Leave empty for: ${OTHER_SITUATIONS.toLowerCase()}.`;
 const NONE = '(none)';
 export const SIGNED_IN_BUTTONS = `<div class="top-bar__buttons">${STUDY_APP_LINK_HTML}
@@ -73,11 +74,13 @@ const SMALL_BOX_ROWS = 2;
 const BOX_LABELS = {
   ...FIELD_LABELS,
   steps: 'Step',
-  answers: 'Right situation',
+  answers: 'Right heading',
   wrong: 'Wrong answer',
 };
 
-const BOX_EMPTY_HINTS = { answers: 'Empty it if the action is not for this situation.' };
+const BOX_EMPTY_HINTS = {
+  answers: 'Empty it if the guideline does not give this under this heading.',
+};
 
 const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(value ?? ''));
 

@@ -301,7 +301,10 @@ const optionTexts = () =>
 
 test('guideline quiz: ticks are kept, and missing one situation is not right', async () => {
   const step = await openMagnesiumQuestion();
-  assert.match($('.quiz-prompt').textContent, /^Which situations is this action for\?/);
+  assert.match(
+    $('.quiz-prompt').textContent,
+    /^Under which headings does this guideline give this instruction\?/,
+  );
   assert.equal($('[data-push]'), null, 'nothing to push up');
   const severe = step.choices.indexOf('Severe asthma');
   click(option(severe));

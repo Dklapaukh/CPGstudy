@@ -28,13 +28,13 @@
   "0.9% sodium chloride". Constants are at the top of `src/guidelineQuizNumbers.js`.
 - Every question with choices is plain buttons: one tap answers, whatever the Medicines quiz's Answer by says
   (DD-AA in `docs/design-direction.md`, which rolled back pushing up cards).
-- Course-changing questions (up to 2 of each): which situations an action is for (tick all that
+- Course-changing questions (up to 2 of each): which headings of the guideline give an action (tick all that
   apply, see below); which of
   four is a red flag of this guideline (the wrong ones are red flags of other guidelines sharing
   less than 60% of their words with this guideline's flags, and never said anywhere in this guideline);
   and "If …, which guideline do you move to?". Conditions inside a sentence are not asked.
-- "Which situations is this action for? Tick all that apply" (GQ-E): every situation of the guideline is
-  offered, shuffled, with boxes to tick, then Check. One mark for exactly the right ticks; after Check each
+- "Under which headings does this guideline give this instruction? Tick all that apply" (GQ-E, GQ-F): every
+  situation heading of the guideline is offered, shuffled, with boxes to tick, then Check. One mark for exactly the right ticks; after Check each
   is marked right, "Missed:" or "Not this one:", as in the Medicine test (`src/tickAll.js`,
   `src/views/tickOptions.js`). The same format with one right answer, several or all, so it gives nothing
   away. 127 are asked: 81 have one right answer, 46 several (24 of those, all).
@@ -143,4 +143,8 @@ Possible later for Pick the guideline: a best score; changing its second or thir
   there only on a condition it does not mention, and one resting on Additional information that names no
   situation (as he chose for amiodarone). Actions right for every situation are asked, or learners would know never to tick all.
   Actions worded the same in several situations, never asked before, are asked too.
+- GQ-F (owner, 1 Jan 2027): "My concern is the wording is misleading … Fundamentally it is a test of what the guideline says?" He chose
+  "Under which headings does this guideline give this instruction? Tick all that apply" (was "Which situations is this action for?"). A heading
+  is right when "the guideline prints it there, says the same in other words, or refers to it there": the marking did not change.
+  Rejected: only where the line itself is printed. The editor page says headings too (Claude).
 - T2 (Claude, 23 Dec 2026): a number question names its situation, as clopidogrel's dose depends on age.

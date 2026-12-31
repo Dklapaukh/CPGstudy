@@ -168,11 +168,11 @@ Feature 37, before Phase 4 (not needed for Phases 2 and 3):
 From the owner's preview check (29 Dec 2026), answered the same day:
 
 - Walkthrough: only when they choose it (built, WT-H). Notifications: asked once, just after signing in on the installed app (built, NT-H). Guideline quiz: tick
-  every situation the action is called for. The first two are live; the quiz is on the preview for the next release.
+  every heading the guideline gives the action under (GQ-F). The first two are live; the quiz is on the preview for the next release.
 - The quiz questions marked "Judgement" (27, now 72 as every tick must be certain): "I think we should add them but I'll have to check them". Answered so far: paracetamol in bronchiolitis,
   mild to moderate only ("the implication is that in severe bronchiolitis a child can't swallow oral paracetamol"); single shocks every two
   minutes, VF or VT and torsades ("i agree with you"); place an SGA in a newborn, under 60 only ("you wouldn't use an sga for a heart rate of
-  60-100"); these three are asked. The other 69 wait for his answers on the private page "Quiz answers to check" (his copied text says what to change;
+  60-100"); these three are asked. The other 69 wait for his answers (1 Jan 2027: he changed some, and will paste them) on the private page "Quiz answers to check" (his copied text says what to change;
   how: "Bringing one back" in `docs/guideline-quiz.md`).
 
 Later, no answer needed yet:
@@ -190,7 +190,7 @@ says it is done, and trims the finished parts of the rest. Numbers are never reu
 
 **Due now**
 
-- **91.** Open the private page "Quiz answers to check" (in the 29 Dec 2026 chat), go through the 69 questions, tap Copy my answers and paste
+- **91.** Open the private page "Quiz answers to check" (https://claude.ai/artifact/Aonhu3DEQiCKSyb7HHwA1m), go through the 69 questions, tap Copy my answers and paste
     them to Claude (8.3). Then play the quiz on the preview.
 - **74.** The employer's agreement on staff and patient details (8.9): send the private list "Up to Scratch: staff details to agree"
     (27 Dec 2026) to your manager or privacy officer and ask for a written reply. Tell Claude what they say. The app is the owner's own

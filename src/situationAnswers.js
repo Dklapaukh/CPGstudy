@@ -1,6 +1,7 @@
 /*
- * Guideline quiz: which of a guideline's situations each action is for, so "Which situations is
- * this action for?" has every right answer (docs/guideline-quiz.md GQ-E). An action is right for
+ * Guideline quiz: which of a guideline's situations (its headings) give each action, so "Under which
+ * headings does this guideline give this instruction?" has every right answer
+ * (docs/guideline-quiz.md GQ-E, GQ-F). An action is right for
  * the situation it is listed under, and for another one when any of these is true:
  *   - that situation gives the same treatment, in the same or other words;
  *   - that situation takes it in by reference ("All treatment for severe asthma", "Cardiovert

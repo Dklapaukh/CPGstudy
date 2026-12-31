@@ -16,7 +16,7 @@ quiz question) an editor can:
 
 - change the question and the right answer (a card's answer: "- " starts a bullet, two spaces
   before it indent it);
-- change which situations are right in a "Which situations" question, one per line; the guideline's others are
+- change which headings are right in an "Under which headings" question, one per line; the guideline's others are
   the wrong ones (GQ-E in `guideline-quiz.md`);
 - choose the wrong answers (empty means chosen at random each time, as before);
 - change an ordering round's steps;

@@ -1,4 +1,4 @@
-// Tests for the right answers of "Which situations is this action for?" (GQ-E):
+// Tests for the right answers of "Under which headings does this guideline give this instruction?" (GQ-E):
 // src/situationAnswers.js and content/shared-situation-actions.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

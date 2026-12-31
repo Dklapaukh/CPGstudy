@@ -1,5 +1,5 @@
 /*
- * The "Which situations is this action for?" questions of the Guideline quiz: the right answers
+ * The "Under which headings …?" questions of the Guideline quiz: the right answers
  * that were checked (docs/guideline-quiz.md GQ-E), and what a guidelines update changes in them.
  * An update with anything to check waits for the owner (updateHolds in contentUpdate.js).
  * content/situation-questions-checked.json holds what was checked, by guideline number:

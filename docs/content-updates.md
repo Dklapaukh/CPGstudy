@@ -35,7 +35,7 @@
   workflows). Otherwise it waits for the owner as before; a merge by hand starts `checks` itself.
 - Situation questions (GQ-C in `guideline-quiz.md`, `scripts/situationChecks.js`): the update also
   waits when anything differs from `content/situation-questions-checked.json` in a guideline that asks
-  "Which situations is this action for?" (a new, removed or changed situation; a new, reworded or removed
+  "Under which headings does this guideline give this instruction?" (a new, removed or changed situation; a new, reworded or removed
   action; other right answers), or when a line or the `words` of `content/shared-situation-actions.js` are no
   longer in the guideline. Before merging, on the update's branch: run `node scripts/situationChecks.js` to list
   them; check each action against every situation of its guideline, and correct that list; then

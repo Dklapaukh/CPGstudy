@@ -6,8 +6,8 @@
  *
  * Course-changing questions (Decision Z15). Only kinds that can be read straight from the layout
  * of the content are made, so no AI is ever needed:
- *   situation  "Which situations is this action for? Tick all that apply" (the situation headings
- *              of the guideline; situationAnswers.js knows every right one)
+ *   situation  "Under which headings does this guideline give this instruction? Tick all that
+ *              apply" (its situation headings; situationAnswers.js knows every right one)
  *   red flag   "Which of these is a red flag in <guideline>?" (bullets under a Red flags heading)
  *   move to    "If <condition> … which guideline?" (an "If" action naming another guideline)
  * Conditions inside a sentence ("Administer adrenaline IM if the patient is not improving") are
@@ -199,8 +199,8 @@ function numberQuestions(quizzed, context) {
 }
 
 /**
- * "Which situations is this action for?": one question per different action of the titled
- * situations, with every situation it is right for (`answers`). `pool` is all the situations: the
+ * "Under which headings does this guideline give this instruction?": one question per different
+ * action of the titled situations, with every situation it is right for (`answers`). `pool` is all the situations: the
  * ones that are not right are the wrong answers. Those not asked about are marked `isLeftOut` and
  * taken out once every question has its id, so that no other question's id changes. Actions worded
  * the same in several situations come last, for the same reason: they had no question before GQ-E.
@@ -427,7 +427,8 @@ function numberSteps(questions, quizzed, pools, random) {
 
 // The question shown for each of the other kinds, and the text above the choices.
 const PROMPTS = {
-  situation: () => 'Which situations is this action for? Tick all that apply',
+  situation: () =>
+    'Under which headings does this guideline give this instruction? Tick all that apply',
   'red-flag': (quizzed) => `Which of these is a red flag in ${quizzed.title}?`,
   'move-to': () => 'Which guideline do you move to?',
 };

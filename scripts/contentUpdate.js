@@ -280,7 +280,7 @@ const SITUATION_CHANGES = {
 };
 
 /**
- * Why an update waits because of the Guideline quiz's "Which situations is this action for?"
+ * Why an update waits because of the Guideline quiz's "Under which headings …?"
  * questions (GQ-E). Takes situationsToCheck() (scripts/situationChecks.js), or null when it could
  * not run. Written for the owner, who is not technical.
  */
@@ -293,8 +293,8 @@ function situationHolds(toCheck) {
       (each) => `${each.guideline}: ${SITUATION_CHANGES[each.change](each)}`,
     );
     holds.push(
-      'The Guideline quiz asks “Which situations is this action for?”, and the new PDF changed ' +
-        'guidelines it asks about. Nobody has checked the right answers since, so a right answer ' +
+      'The Guideline quiz asks which headings of a guideline give an instruction, and the new PDF ' +
+        'changed guidelines it asks about. Nobody has checked the right answers since, so a right answer ' +
         `could be marked wrong. ${askClaude} these: ${places.join('; ')}.`,
     );
   }
